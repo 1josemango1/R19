@@ -1425,15 +1425,25 @@
         await initializeMicrosoft();
       }
 
+      const isStandalone =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+
+      if (isStandalone) {
+        await msalApplication.loginRedirect({
+          scopes: MICROSOFT_SCOPES,
+          prompt: "select_account"
+        });
+        return;
+      }
+
       const loginResponse =
         await msalApplication.loginPopup({
           scopes: MICROSOFT_SCOPES,
           prompt: "select_account"
         });
 
-      microsoftAccount =
-        loginResponse.account;
-
+      microsoftAccount = loginResponse.account;
       updateMicrosoftInterface();
       await restoreDatabaseFromOneDrive();
     }
