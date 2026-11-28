@@ -354,13 +354,14 @@
 
     .attachment {
       padding: 7px 9px;
-
       border: 1px solid var(--border);
       border-radius: 10px;
-
-      color: #b7aaff;
+      background: #171c22;
+      color: #f4c430;
       font-size: 12px;
+      text-decoration: none;
     }
+    .attachment:hover { border-color: var(--yellow); }
 
     .item-actions {
       display: flex;
@@ -554,7 +555,7 @@
       El Client ID se configurará después de publicar la web
       y registrar R19 Management en Microsoft Entra.
     */
-    const MICROSOFT_CLIENT_ID = "PEGA_AQUI_TU_CLIENT_ID";
+    const MICROSOFT_CLIENT_ID = "c1dbd587-2951-42fd-b876-313cdd903dec";
 
     /*
       IMPORTANTE:
@@ -850,11 +851,12 @@
           (task.completed ? " completed" : "");
 
         const attachments = (task.attachments || [])
-          .map(function (attachment) {
+          .map(function (attachment, attachmentIndex) {
             return `
-              <span class="attachment">
+              <button class="attachment open-attachment-button" type="button"
+                data-attachment-index="${attachmentIndex}">
                 📎 ${escapeHTML(attachment.name)}
-              </span>
+              </button>
             `;
           })
           .join("");
@@ -953,14 +955,16 @@
           );
         }
 
+        taskElement.querySelectorAll(".open-attachment-button").forEach(function (button) {
+          button.addEventListener("click", function () {
+            const attachment = task.attachments[Number(button.dataset.attachmentIndex)];
+            openStoredFile(attachment).catch(showMicrosoftError);
+          });
+        });
+
         taskElement
           .querySelector(".delete-task-button")
-          .addEventListener(
-            "click",
-            function () {
-              deleteTask(task.id);
-            }
-          );
+          .addEventListener("click", function () { deleteTask(task.id); });
 
         container.appendChild(taskElement);
       });
@@ -968,38 +972,19 @@
 
     async function addTask(event) {
       event.preventDefault();
-
-      const title =
-        document
-          .getElementById("taskTitle")
-          .value
-          .trim();
-
-      const notes =
-        document
-          .getElementById("taskNotes")
-          .value
-          .trim();
-
-      const selectedFiles =
-        document
-          .getElementById("taskFiles")
-          .files;
-
-      const attachments =
-        await readSelectedFiles(selectedFiles);
-
-      database.tasks.push({
-        id: crypto.randomUUID(),
-        title: title,
-        notes: notes,
-        completed: false,
-        createdAt: new Date().toISOString(),
-        completedAt: null,
-        sentToAdminAt: null,
-        attachments: attachments
-      });
-
+      const title = document.getElementById("taskTitle").value.trim();
+      const notes = document.getElementById("taskNotes").value.trim();
+      const selectedFiles = Array.from(document.getElementById("taskFiles").files);
+      if (selectedFiles.length && !microsoftAccount) {
+        alert("Conecta primero OneDrive para guardar los archivos de forma segura.");
+        return;
+      }
+      const taskId = crypto.randomUUID();
+      const attachments = [];
+      for (const file of selectedFiles) {
+        attachments.push(await uploadFileToAppFolder(file, `pendientes/${taskId}`));
+      }
+      database.tasks.push({id:taskId,title,notes,completed:false,createdAt:new Date().toISOString(),completedAt:null,sentToAdminAt:null,attachments});
       saveDatabase();
       renderCurrentSection();
     }
@@ -1129,56 +1114,29 @@
               : ""
           }
 
-          <div class="item-notes">
-            📎 ${escapeHTML(documentItem.fileName)}
+          <div class="attachments">
+            <button class="attachment open-document-button" type="button">
+              📎 Abrir ${escapeHTML(documentItem.fileName)}
+            </button>
           </div>
-
-          <div class="item-meta">
-            Subido:
-            ${escapeHTML(
-              formatDate(documentItem.createdAt)
-            )}
-          </div>
+          <div class="item-meta">Subido: ${escapeHTML(formatDate(documentItem.createdAt))}</div>
         `;
-
+        documentElement.querySelector(".open-document-button").addEventListener("click", function () {
+          openStoredFile(documentItem.file).catch(showMicrosoftError);
+        });
         listContainer.appendChild(documentElement);
       });
     }
 
     async function addDocument(event) {
       event.preventDefault();
-
-      const title =
-        document
-          .getElementById("documentTitle")
-          .value
-          .trim();
-
-      const category =
-        document
-          .getElementById("documentCategory")
-          .value
-          .trim();
-
-      const selectedFile =
-        document
-          .getElementById("documentFile")
-          .files[0];
-
-      const processedFiles =
-        await readSelectedFiles([selectedFile]);
-
-      const processedFile = processedFiles[0];
-
-      database.documents.push({
-        id: crypto.randomUUID(),
-        title: title,
-        category: category,
-        fileName: processedFile.name,
-        file: processedFile,
-        createdAt: new Date().toISOString()
-      });
-
+      if (!microsoftAccount) { alert("Conecta primero OneDrive para guardar el documento."); return; }
+      const title=document.getElementById("documentTitle").value.trim();
+      const category=document.getElementById("documentCategory").value.trim();
+      const selectedFile=document.getElementById("documentFile").files[0];
+      const documentId=crypto.randomUUID();
+      const storedFile=await uploadFileToAppFolder(selectedFile,`documentacion/${documentId}`);
+      database.documents.push({id:documentId,title,category,fileName:storedFile.name,file:storedFile,createdAt:new Date().toISOString()});
       saveDatabase();
       renderCurrentSection();
     }
@@ -1340,34 +1298,27 @@
       renderCurrentSection();
     }
 
-    function readSelectedFiles(fileList) {
-      const files = Array.from(fileList);
-
-      return Promise.all(
-        files.map(function (file) {
-          return new Promise(
-            function (resolve, reject) {
-              const reader = new FileReader();
-
-              reader.onload = function () {
-                resolve({
-                  id: crypto.randomUUID(),
-                  name: file.name,
-                  type:
-                    file.type ||
-                    "application/octet-stream",
-                  size: file.size,
-                  data: reader.result
-                });
-              };
-
-              reader.onerror = reject;
-              reader.readAsDataURL(file);
-            }
-          );
-        })
-      );
+    function sanitizeFileName(name) {
+      return String(name).replace(/[\\/:*?"<>|#%]/g,"_").replace(/\s+/g," ").trim();
     }
+    function encodeGraphPath(path) {
+      return path.split("/").map(function(segment){return encodeURIComponent(segment);}).join("/");
+    }
+    async function uploadFileToAppFolder(file,folderPath) {
+      const safeName=sanitizeFileName(file.name);
+      const relativePath=`${folderPath}/${safeName}`;
+      const result=await callMicrosoftGraph(`/me/drive/special/approot:/${encodeGraphPath(relativePath)}:/content`,{
+        method:"PUT",headers:{"Content-Type":file.type||"application/octet-stream"},body:file
+      });
+      return {id:result.id,name:result.name,type:file.type||"application/octet-stream",size:result.size||file.size,path:relativePath,webUrl:result.webUrl||""};
+    }
+    async function openStoredFile(fileInfo) {
+      if(!microsoftAccount){alert("Conecta primero OneDrive.");return;}
+      if(fileInfo.webUrl){window.open(fileInfo.webUrl,"_blank","noopener,noreferrer");return;}
+      const item=await callMicrosoftGraph(`/me/drive/special/approot:/${encodeGraphPath(fileInfo.path)}`);
+      if(item.webUrl){fileInfo.webUrl=item.webUrl;window.open(item.webUrl,"_blank","noopener,noreferrer");}
+    }
+    function showMicrosoftError(error){console.error(error);alert("Microsoft/OneDrive: "+error.message);}
 
     /* ============================================================
        MICROSOFT / ONEDRIVE / EMAIL
@@ -1387,7 +1338,7 @@
           auth: {
             clientId: MICROSOFT_CLIENT_ID,
             authority:
-              "https://login.microsoftonline.com/common",
+              "https://login.microsoftonline.com/consumers",
 
             redirectUri:
               window.location.origin +
@@ -1407,6 +1358,7 @@
         null;
 
       updateMicrosoftInterface();
+      if (microsoftAccount) await restoreDatabaseFromOneDrive();
     }
 
     function updateMicrosoftInterface() {
@@ -1483,7 +1435,7 @@
         loginResponse.account;
 
       updateMicrosoftInterface();
-      await synchronizeOneDrive();
+      await restoreDatabaseFromOneDrive();
     }
 
     async function getAccessToken() {
@@ -1506,91 +1458,46 @@
       }
     }
 
-    async function callMicrosoftGraph(
-      path,
-      options = {}
-    ) {
-      const accessToken =
-        await getAccessToken();
-
-      const response = await fetch(
-        GRAPH_URL + path,
-        {
-          ...options,
-
-          headers: {
-            Authorization:
-              "Bearer " + accessToken,
-
-            ...(options.headers || {})
-          }
-        }
-      );
-
-      if (!response.ok) {
-        const errorText =
-          await response.text();
-
-        throw new Error(
-          "Microsoft Graph " +
-          response.status +
-          ": " +
-          errorText
-        );
-      }
-
-      if (
-        response.status === 202 ||
-        response.status === 204
-      ) {
-        return null;
-      }
-
-      return response.json();
+    async function callMicrosoftGraph(path,options={}) {
+      const accessToken=await getAccessToken();
+      const responseType=options.responseType||"auto";
+      const fetchOptions={...options}; delete fetchOptions.responseType;
+      const response=await fetch(GRAPH_URL+path,{...fetchOptions,headers:{Authorization:"Bearer "+accessToken,...(fetchOptions.headers||{})}});
+      if(!response.ok){const errorText=await response.text();const error=new Error("Microsoft Graph "+response.status+": "+errorText);error.status=response.status;throw error;}
+      if(response.status===202||response.status===204)return null;
+      if(responseType==="blob")return response.blob();
+      if(responseType==="text")return response.text();
+      const contentType=response.headers.get("content-type")||"";
+      return contentType.includes("application/json")?response.json():response.text();
     }
-
-    async function synchronizeOneDrive() {
-      if (!microsoftAccount) {
-        return;
-      }
-
-      const status =
-        document.getElementById(
-          "connectionStatus"
-        );
-
-      status.textContent =
-        "Sincronizando...";
-
-      const databaseFile = new Blob(
-        [
-          JSON.stringify(
-            database,
-            null,
-            2
-          )
-        ],
-        {
-          type: "application/json"
-        }
-      );
-
-      await callMicrosoftGraph(
-        "/me/drive/special/approot:/r19-management.json:/content",
-        {
-          method: "PUT",
-
-          headers: {
-            "Content-Type":
-              "application/json"
-          },
-
-          body: databaseFile
-        }
-      );
-
-      status.textContent = "Sincronizado";
-      status.classList.add("connected");
+    function databaseForCloud(){
+      const clean=JSON.parse(JSON.stringify(database));
+      clean.tasks.forEach(function(task){(task.attachments||[]).forEach(function(a){delete a.data;});});
+      clean.documents.forEach(function(d){if(d.file)delete d.file.data;});
+      return clean;
+    }
+    async function restoreDatabaseFromOneDrive(){
+      try{
+        const cloudText=await callMicrosoftGraph("/me/drive/special/approot:/r19-management.json:/content",{responseType:"text"});
+        const cloud=JSON.parse(cloudText);
+        database={tasks:Array.isArray(cloud.tasks)?cloud.tasks:[],documents:Array.isArray(cloud.documents)?cloud.documents:[],contacts:Array.isArray(cloud.contacts)?cloud.contacts:[],updatedAt:cloud.updatedAt||new Date().toISOString()};
+        localStorage.setItem(STORAGE_KEY,JSON.stringify(database)); updateCounters(); if(currentSection)renderCurrentSection();
+        const status=document.getElementById("connectionStatus"); status.textContent="OneDrive conectado"; status.classList.add("connected");
+      }catch(error){if(error.status===404){await synchronizeOneDrive();return;}throw error;}
+    }
+    async function synchronizeOneDrive(){
+      if(!microsoftAccount)return;
+      const status=document.getElementById("connectionStatus"); status.textContent="Sincronizando...";
+      const databaseFile=new Blob([JSON.stringify(databaseForCloud(),null,2)],{type:"application/json"});
+      await callMicrosoftGraph("/me/drive/special/approot:/r19-management.json:/content",{method:"PUT",headers:{"Content-Type":"application/json"},body:databaseFile});
+      status.textContent="Sincronizado";status.classList.add("connected");
+    }
+    async function storedFileToBase64(fileInfo){
+      if(fileInfo.data)return fileInfo.data.split(",")[1];
+      const blob=await callMicrosoftGraph(`/me/drive/special/approot:/${encodeGraphPath(fileInfo.path)}:/content`,{responseType:"blob"});
+      const bytes=new Uint8Array(await blob.arrayBuffer());let binary="";const chunkSize=0x8000;
+      for(let i=0;i<bytes.length;i+=chunkSize)binary+=String.fromCharCode(...bytes.subarray(i,i+chunkSize));
+      return btoa(binary);
     }
 
     function getBase64Content(dataURL) {
@@ -1638,26 +1545,10 @@
         return;
       }
 
-      const emailAttachments =
-        (task.attachments || []).map(
-          function (attachment) {
-            return {
-              "@odata.type":
-                "#microsoft.graph.fileAttachment",
-
-              name: attachment.name,
-
-              contentType:
-                attachment.type ||
-                "application/octet-stream",
-
-              contentBytes:
-                getBase64Content(
-                  attachment.data
-                )
-            };
-          }
-        );
+      const emailAttachments=[];
+      for(const attachment of (task.attachments||[])){
+        emailAttachments.push({"@odata.type":"#microsoft.graph.fileAttachment",name:attachment.name,contentType:attachment.type||"application/octet-stream",contentBytes:await storedFileToBase64(attachment)});
+      }
 
       const emailBody = `
         <p>Buenos días,</p>
