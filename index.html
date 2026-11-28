@@ -1351,14 +1351,21 @@
         });
 
       await msalApplication.initialize();
-      await msalApplication.handleRedirectPromise();
+      const redirectResponse = await msalApplication.handleRedirectPromise();
 
       microsoftAccount =
+        (redirectResponse && redirectResponse.account) ||
+        msalApplication.getActiveAccount() ||
         msalApplication.getAllAccounts()[0] ||
         null;
 
+      if (microsoftAccount) {
+        msalApplication.setActiveAccount(microsoftAccount);
+        localStorage.setItem("r19-microsoft-username", microsoftAccount.username || "");
+      }
+
       updateMicrosoftInterface();
-      if (microsoftAccount) await restoreDatabaseFromOneDrive();
+      if (microsoftAccount) await synchronizeOneDrive();
     }
 
     function updateMicrosoftInterface() {
@@ -1405,6 +1412,7 @@
         });
 
         microsoftAccount = null;
+        localStorage.removeItem("r19-microsoft-username");
         updateMicrosoftInterface();
         return;
       }
@@ -1444,8 +1452,10 @@
         });
 
       microsoftAccount = loginResponse.account;
+      msalApplication.setActiveAccount(microsoftAccount);
+      localStorage.setItem("r19-microsoft-username", microsoftAccount.username || "");
       updateMicrosoftInterface();
-      await restoreDatabaseFromOneDrive();
+      await synchronizeOneDrive();
     }
 
     async function getAccessToken() {
@@ -1486,6 +1496,22 @@
       clean.documents.forEach(function(d){if(d.file)delete d.file.data;});
       return clean;
     }
+    function mergeById(localItems, cloudItems) {
+      const merged = new Map();
+      (cloudItems || []).forEach(function (item) { merged.set(item.id, item); });
+      (localItems || []).forEach(function (item) { merged.set(item.id, item); });
+      return Array.from(merged.values());
+    }
+
+    function mergeDatabases(localDatabase, cloudDatabase) {
+      return {
+        tasks: mergeById(localDatabase.tasks, cloudDatabase.tasks),
+        documents: mergeById(localDatabase.documents, cloudDatabase.documents),
+        contacts: mergeById(localDatabase.contacts, cloudDatabase.contacts),
+        updatedAt: new Date().toISOString()
+      };
+    }
+
     async function restoreDatabaseFromOneDrive(){
       try{
         const cloudText=await callMicrosoftGraph("/me/drive/special/approot:/r19-management.json:/content",{responseType:"text"});
@@ -1497,10 +1523,34 @@
     }
     async function synchronizeOneDrive(){
       if(!microsoftAccount)return;
-      const status=document.getElementById("connectionStatus"); status.textContent="Sincronizando...";
-      const databaseFile=new Blob([JSON.stringify(databaseForCloud(),null,2)],{type:"application/json"});
-      await callMicrosoftGraph("/me/drive/special/approot:/r19-management.json:/content",{method:"PUT",headers:{"Content-Type":"application/json"},body:databaseFile});
-      status.textContent="Sincronizado";status.classList.add("connected");
+      const status=document.getElementById("connectionStatus");
+      status.textContent="Sincronizando...";
+
+      try {
+        const cloudText = await callMicrosoftGraph(
+          "/me/drive/special/approot:/r19-management.json:/content",
+          { responseType: "text" }
+        );
+        const cloudDatabase = JSON.parse(cloudText);
+        database = mergeDatabases(database, cloudDatabase);
+      } catch (error) {
+        if (error.status !== 404) throw error;
+      }
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(database));
+      updateCounters();
+      if(currentSection)renderCurrentSection();
+
+      const databaseFile=new Blob(
+        [JSON.stringify(databaseForCloud(),null,2)],
+        {type:"application/json"}
+      );
+      await callMicrosoftGraph(
+        "/me/drive/special/approot:/r19-management.json:/content",
+        {method:"PUT",headers:{"Content-Type":"application/json"},body:databaseFile}
+      );
+      status.textContent="Sincronizado";
+      status.classList.add("connected");
     }
     async function storedFileToBase64(fileInfo){
       if(fileInfo.data)return fileInfo.data.split(",")[1];
