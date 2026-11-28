@@ -821,34 +821,21 @@
 
     function renderTaskList(container, completedStatus) {
       const selectedTasks = database.tasks
-        .filter(function (task) {
-          return task.completed === completedStatus;
-        })
+        .filter(function (task) { return task.completed === completedStatus; })
         .sort(function (taskA, taskB) {
-          return (
-            new Date(taskB.createdAt) -
-            new Date(taskA.createdAt)
-          );
+          return new Date(taskB.createdAt) - new Date(taskA.createdAt);
         });
 
       if (selectedTasks.length === 0) {
         container.innerHTML = completedStatus
-          ? `<div class="empty">
-               No hay tareas completadas.
-             </div>`
-          : `<div class="empty">
-               No hay tareas pendientes.
-             </div>`;
-
+          ? `<div class="empty">No hay tareas completadas.</div>`
+          : `<div class="empty">No hay tareas pendientes.</div>`;
         return;
       }
 
       selectedTasks.forEach(function (task) {
         const taskElement = document.createElement("article");
-
-        taskElement.className =
-          "list-item" +
-          (task.completed ? " completed" : "");
+        taskElement.className = "list-item" + (task.completed ? " completed" : "");
 
         const attachments = (task.attachments || [])
           .map(function (attachment, attachmentIndex) {
@@ -856,104 +843,40 @@
               <button class="attachment open-attachment-button" type="button"
                 data-attachment-index="${attachmentIndex}">
                 📎 ${escapeHTML(attachment.name)}
-              </button>
-            `;
-          })
-          .join("");
+              </button>`;
+          }).join("");
 
         const sentInformation = task.sentToAdminAt
-          ? `
-            <div class="item-meta">
-              Enviado a ADMON:
-              ${escapeHTML(formatDate(task.sentToAdminAt))}
-            </div>
-          `
+          ? `<div class="item-meta" style="color:#34d399;font-weight:750;">
+               ✓ Enviado a ADMON el ${escapeHTML(formatDate(task.sentToAdminAt))}
+             </div>`
+          : "";
+
+        const completedInformation = task.completedAt
+          ? `<div class="item-meta" style="color:#34d399;font-weight:750;">
+               ✓ Solucionado el ${escapeHTML(formatDate(task.completedAt))}
+             </div>`
           : "";
 
         taskElement.innerHTML = `
-          <input
-            class="checkbox"
-            type="checkbox"
-            aria-label="Marcar como completada"
-            ${task.completed ? "checked" : ""}
-          >
-
           <div>
-            <div class="item-title">
-              ${escapeHTML(task.title)}
-            </div>
-
-            ${
-              task.notes
-                ? `
-                  <div class="item-notes">
-                    ${escapeHTML(task.notes)}
-                  </div>
-                `
-                : ""
-            }
-
-            <div class="attachments">
-              ${attachments}
-            </div>
-
-            <div class="item-meta">
-              Creada:
-              ${escapeHTML(formatDate(task.createdAt))}
-            </div>
-
+            <div class="item-title">${escapeHTML(task.title)}</div>
+            ${task.notes ? `<div class="item-notes">${escapeHTML(task.notes)}</div>` : ""}
+            <div class="attachments">${attachments}</div>
+            <div class="item-meta">Creada: ${escapeHTML(formatDate(task.createdAt))}</div>
             ${sentInformation}
+            ${completedInformation}
           </div>
 
           <div class="item-actions">
-            ${
-              !task.completed
-                ? `
-                  <button
-                    class="button small send-admin-button"
-                    type="button"
-                  >
-                    ✉ Enviar a ADMON
-                  </button>
-                `
-                : ""
-            }
-
-            <button
-              class="button small danger delete-task-button"
-              type="button"
-            >
-              Eliminar
-            </button>
-          </div>
-        `;
-
-        const checkbox =
-          taskElement.querySelector(".checkbox");
-
-        checkbox.addEventListener(
-          "change",
-          function () {
-            toggleTaskCompleted(
-              task.id,
-              checkbox.checked
-            );
-          }
-        );
-
-        const sendButton =
-          taskElement.querySelector(
-            ".send-admin-button"
-          );
-
-        if (sendButton) {
-          sendButton.addEventListener(
-            "click",
-            function () {
-              sendTaskToAdministrator(task.id);
-            }
-          );
-        }
+            ${!task.completed ? `
+              <button class="button small solve-task-button" type="button">✓ Pasar a solucionado</button>
+              <button class="button small send-admin-button" type="button">✉ Enviar a ADMON</button>
+            ` : `
+              <button class="button small reopen-task-button" type="button">↩ Reabrir</button>
+            `}
+            <button class="button small danger delete-task-button" type="button">Eliminar</button>
+          </div>`;
 
         taskElement.querySelectorAll(".open-attachment-button").forEach(function (button) {
           button.addEventListener("click", function () {
@@ -962,9 +885,36 @@
           });
         });
 
-        taskElement
-          .querySelector(".delete-task-button")
-          .addEventListener("click", function () { deleteTask(task.id); });
+        const solveButton = taskElement.querySelector(".solve-task-button");
+        if (solveButton) {
+          solveButton.addEventListener("click", function () {
+            const confirmation = window.confirm(
+              `¿Confirmas que la tarea “${task.title}” está solucionada?`
+            );
+            if (confirmation) toggleTaskCompleted(task.id, true);
+          });
+        }
+
+        const reopenButton = taskElement.querySelector(".reopen-task-button");
+        if (reopenButton) {
+          reopenButton.addEventListener("click", function () {
+            const confirmation = window.confirm(
+              `¿Confirmas que quieres reabrir la tarea “${task.title}”?`
+            );
+            if (confirmation) toggleTaskCompleted(task.id, false);
+          });
+        }
+
+        const sendButton = taskElement.querySelector(".send-admin-button");
+        if (sendButton) {
+          sendButton.addEventListener("click", function () {
+            sendTaskToAdministrator(task.id).catch(showMicrosoftError);
+          });
+        }
+
+        taskElement.querySelector(".delete-task-button").addEventListener("click", function () {
+          deleteTask(task.id);
+        });
 
         container.appendChild(taskElement);
       });
@@ -1011,8 +961,14 @@
     }
 
     function deleteTask(taskId) {
+      const task = database.tasks.find(function (currentTask) {
+        return currentTask.id === taskId;
+      });
+
       const confirmation = window.confirm(
-        "¿Quieres eliminar esta tarea?"
+        task
+          ? `¿Seguro que quieres eliminar la tarea “${task.title}”? Esta acción no se puede deshacer.`
+          : "¿Seguro que quieres eliminar esta tarea? Esta acción no se puede deshacer."
       );
 
       if (!confirmation) {
