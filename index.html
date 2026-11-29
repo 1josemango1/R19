@@ -556,6 +556,56 @@
       .resolve-modal-actions { grid-template-columns:1fr; }
       .resolve-modal-actions .button { min-height:48px; }
     }
+  
+    .file-preview-grid,
+    .attachments {
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+      gap:10px;
+      margin:10px 0 14px;
+    }
+    .selected-file-preview,
+    .attachment-card {
+      min-width:0;
+      overflow:hidden;
+      border:1px solid var(--border);
+      border-radius:14px;
+      background:#17191c;
+    }
+    .selected-file-preview img,
+    .stored-image-preview {
+      display:block;
+      width:100%;
+      height:120px;
+      object-fit:cover;
+      background:#0d1115;
+    }
+    .selected-file-icon,
+    .attachment-file-icon {
+      display:grid;
+      place-items:center;
+      width:100%;
+      height:92px;
+      font-size:34px;
+      background:#0d1115;
+    }
+    .selected-file-name,
+    .attachment-name {
+      display:block;
+      padding:9px 10px 4px;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+      color:#fff;
+      font-size:12px;
+      text-align:left;
+    }
+    .attachment-card { padding:0; text-align:left; }
+    .attachment-open { display:block; padding:2px 10px 9px; color:var(--yellow); font-size:12px; font-weight:800; }
+    @media(max-width:620px){
+      .file-preview-grid,.attachments{grid-template-columns:repeat(2,minmax(0,1fr));}
+      .selected-file-preview img,.stored-image-preview{height:105px;}
+    }
   </style>
 </head>
 
@@ -880,8 +930,9 @@
             type="file"
             multiple
             accept="image/*,.pdf,.doc,.docx"
-            capture="environment"
           >
+
+          <div id="taskFilesPreview" class="file-preview-grid"></div>
 
           <button class="button primary" type="submit">
             + Añadir tarea
@@ -895,6 +946,10 @@
           "submit",
           addTask
         );
+
+      document
+        .getElementById("taskFiles")
+        .addEventListener("change", previewSelectedTaskFiles);
     }
 
     function renderTaskList(container, completedStatus) {
@@ -918,9 +973,13 @@
         const attachments = (task.attachments || [])
           .map(function (attachment, attachmentIndex) {
             return `
-              <button class="attachment open-attachment-button" type="button"
+              <button class="attachment attachment-card open-attachment-button" type="button"
                 data-attachment-index="${attachmentIndex}">
-                📎 ${escapeHTML(attachment.name)}
+                ${attachment.type && attachment.type.startsWith("image/")
+                  ? `<img class="stored-image-preview" data-attachment-index="${attachmentIndex}" alt="${escapeHTML(attachment.name)}">`
+                  : `<span class="attachment-file-icon">📄</span>`}
+                <span class="attachment-name">${escapeHTML(attachment.name)}</span>
+                <span class="attachment-open">Abrir</span>
               </button>`;
           }).join("");
 
@@ -963,6 +1022,13 @@
           button.addEventListener("click", function () {
             const attachment = task.attachments[Number(button.dataset.attachmentIndex)];
             openStoredFile(attachment).catch(showMicrosoftError);
+          });
+        });
+
+        taskElement.querySelectorAll(".stored-image-preview").forEach(function (image) {
+          const attachment = task.attachments[Number(image.dataset.attachmentIndex)];
+          loadStoredImagePreview(attachment, image).catch(function (error) {
+            console.warn("No se pudo cargar la miniatura:", error);
           });
         });
 
@@ -1370,6 +1436,53 @@
 
       saveDatabase();
       renderCurrentSection();
+    }
+
+    function previewSelectedTaskFiles(event) {
+      const files = Array.from(event.target.files || []);
+      const preview = document.getElementById("taskFilesPreview");
+      preview.innerHTML = "";
+
+      if (files.length > 5) {
+        alert("Puedes añadir un máximo de 5 fotografías o documentos por incidencia.");
+        event.target.value = "";
+        return;
+      }
+
+      files.forEach(function (file) {
+        const card = document.createElement("div");
+        card.className = "selected-file-preview";
+
+        if (file.type.startsWith("image/")) {
+          const image = document.createElement("img");
+          image.alt = file.name;
+          image.src = URL.createObjectURL(file);
+          image.onload = function () { URL.revokeObjectURL(image.src); };
+          card.appendChild(image);
+        } else {
+          const icon = document.createElement("div");
+          icon.className = "selected-file-icon";
+          icon.textContent = "📄";
+          card.appendChild(icon);
+        }
+
+        const name = document.createElement("div");
+        name.className = "selected-file-name";
+        name.textContent = file.name;
+        card.appendChild(name);
+        preview.appendChild(card);
+      });
+    }
+
+    async function loadStoredImagePreview(fileInfo, imageElement) {
+      if (!microsoftAccount || !fileInfo || !fileInfo.path) return;
+      const blob = await callMicrosoftGraph(
+        `/me/drive/special/approot:/${encodeGraphPath(fileInfo.path)}:/content`,
+        { responseType: "blob" }
+      );
+      const objectUrl = URL.createObjectURL(blob);
+      imageElement.src = objectUrl;
+      imageElement.onload = function () { URL.revokeObjectURL(objectUrl); };
     }
 
     function sanitizeFileName(name) {
@@ -1818,26 +1931,6 @@
     document.getElementById("confirmResolveButton").addEventListener("click", confirmResolvedTask);
     document.getElementById("resolveModal").addEventListener("click", function (event) {
       if (event.target.id === "resolveModal") closeResolveModal();
-    });
-
-    let autoSyncInProgress = false;
-
-    async function autoSynchronizeR19() {
-      if (!microsoftAccount || autoSyncInProgress || !navigator.onLine) return;
-      autoSyncInProgress = true;
-      try {
-        await synchronizeOneDrive();
-      } catch (error) {
-        console.warn("Sincronizacion automatica pendiente:", error);
-      } finally {
-        autoSyncInProgress = false;
-      }
-    }
-
-    window.addEventListener("focus", autoSynchronizeR19);
-    window.addEventListener("online", autoSynchronizeR19);
-    document.addEventListener("visibilitychange", function () {
-      if (document.visibilityState === "visible") autoSynchronizeR19();
     });
 
     updateCounters();
