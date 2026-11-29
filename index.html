@@ -608,42 +608,153 @@
     }
   
 
-    /* ===== R19 HOME V2 - diseño profesional ===== */
-    #homeView .hero { min-height: 405px; }
-    #homeView .hero-top { align-items:flex-start; }
-    #homeView .hero-logo-r19 { width:58px; height:58px; background:url("icon-192.png") center/cover no-repeat !important; color:transparent !important; font-size:0 !important; }
-    #homeView .hero-logo-text strong { font-size:29px; }
-    #homeView .hero-logo-text span { font-size:10px; letter-spacing:3.2px; }
-    #homeView .hero-date { display:block; margin-top:7px; color:#fff; font-size:12px; font-weight:600; }
-    #homeView .hero-actions { display:flex; align-items:center; gap:8px; }
-    #homeView .notification-button { position:relative; width:44px; height:44px; display:grid; place-items:center; padding:0; border:0; border-radius:50%; background:#0005; color:#fff; }
-    #homeView .notification-button svg { width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-    #homeView .notification-badge { position:absolute; top:-5px; right:-5px; min-width:22px; height:22px; display:grid; place-items:center; padding:0 5px; border-radius:99px; border:2px solid #fff; background:var(--yellow); color:#111; font-size:11px; font-weight:900; }
-    #homeView .hero-title h1 { font-size:clamp(39px,9vw,54px); }
-    #homeView .hero-title p { font-size:clamp(18px,4.7vw,25px); }
-    #homeView .dashboard { margin:-12px -2px 0; padding:28px 18px 26px; }
-    #homeView .dashboard-heading { margin:0 0 20px; }
-    #homeView .dashboard-heading h2 { margin:0 0 4px; font-size:30px; }
-    #homeView .dashboard-heading p { margin:0; color:var(--muted); font-size:15px; }
-    #homeView .folder-grid { display:block !important; overflow:hidden; border:1px solid #373b41; border-radius:20px; background:#17191c; }
-    #homeView .folder-card, #homeView .folder-card.accent { position:relative; width:100%; min-height:82px; display:grid !important; grid-template-columns:48px minmax(0,1fr) auto 18px !important; grid-template-rows:auto auto; column-gap:10px; align-items:center; margin:0; padding:13px 13px !important; border:0 !important; border-bottom:1px solid #35383e !important; border-radius:0 !important; background:#17191c !important; color:#fff !important; box-shadow:none !important; }
+    /* ===== R19 NAV PANEL EXACT REFERENCE ===== */
+    #homeView .dashboard {
+      background:#0f1215 !important;
+      border-radius:0 !important;
+      box-shadow:none !important;
+    }
+    #homeView .folder-grid {
+      display:block !important;
+      overflow:hidden !important;
+      width:100% !important;
+      margin:0 !important;
+      padding:0 !important;
+      background:#14171b !important;
+      border:1px solid #2d3239 !important;
+      border-radius:9px !important;
+      box-shadow:none !important;
+    }
+    #homeView .folder-card,
+    #homeView .folder-card.accent {
+      position:relative !important;
+      display:grid !important;
+      grid-template-columns:62px minmax(0,1fr) 42px 20px !important;
+      grid-template-rows:1fr 1fr !important;
+      column-gap:14px !important;
+      align-items:center !important;
+      width:100% !important;
+      height:78px !important;
+      min-height:78px !important;
+      margin:0 !important;
+      padding:10px 16px 10px 14px !important;
+      color:#f4f5f7 !important;
+      background:#15181c !important;
+      border:0 !important;
+      border-bottom:1px solid #30353c !important;
+      border-radius:0 !important;
+      box-shadow:none !important;
+      text-align:left !important;
+    }
     #homeView .folder-card:last-child { border-bottom:0 !important; }
-    #homeView .folder-card::after { content:""; position:absolute; left:0; top:0; bottom:0; width:0; background:var(--yellow); }
-    #homeView .folder-card:first-child::after { width:5px; }
-    #homeView .folder-card:hover, #homeView .folder-card:active { transform:none !important; background:#1e2125 !important; }
-    #homeView .folder-icon, #homeView .tool-icon, #homeView .document-icon { grid-column:1; grid-row:1 / 3; align-self:center; justify-self:center; width:34px; height:34px; margin:0 !important; color:#d5dae2; font-size:32px; }
-    #homeView .folder-card:first-child .tool-icon { color:var(--yellow); }
-    #homeView .folder-card h3 { grid-column:2; grid-row:1; align-self:end; margin:0 !important; font-size:18px !important; line-height:1.15; }
-    #homeView .folder-subtitle { display:block; grid-column:2; grid-row:2; align-self:start; margin-top:4px; color:var(--muted); font-size:12px; }
-    #homeView .folder-count { grid-column:3; grid-row:1 / 3; min-width:34px; height:34px; display:grid; place-items:center; padding:0 8px; border-radius:50%; background:#30343c; color:#fff !important; font-size:14px; font-weight:850; }
-    #homeView .folder-card:first-child .folder-count { background:var(--yellow); color:#111 !important; }
-    #homeView .card-arrow { position:static !important; grid-column:4; grid-row:1 / 3; align-self:center; color:#d4d8df; font-size:25px; }
-    #homeView .new-incident-button { width:100%; min-height:56px; display:flex; align-items:center; justify-content:center; gap:10px; margin-top:20px; border:2px solid var(--yellow); border-radius:16px; background:transparent; color:var(--yellow); font-size:17px; font-weight:850; }
-    #homeView .new-incident-button span { font-size:29px; font-weight:300; line-height:1; }
-    #homeView .footer-note { margin:18px 0 0; padding:0; border:0; display:flex; align-items:center; justify-content:center; gap:8px; }
-    #homeView .sync-dot { width:9px; height:9px; border-radius:50%; background:#65707b; }
-    #homeView .sync-dot.connected { background:var(--green); box-shadow:0 0 0 3px #34d39920; }
-    #homeView .microsoft-panel { margin:12px 0; }
+    #homeView .folder-card::before { display:none !important; }
+    #homeView .folder-card::after {
+      content:"" !important;
+      position:absolute !important;
+      z-index:2 !important;
+      left:0 !important;
+      top:0 !important;
+      bottom:0 !important;
+      width:0 !important;
+      background:#ffd400 !important;
+    }
+    #homeView .folder-card:first-child::after { width:4px !important; }
+    #homeView .folder-card:hover,
+    #homeView .folder-card:active { transform:none !important; background:#171b1f !important; }
+    #homeView .folder-icon,
+    #homeView .tool-icon,
+    #homeView .document-icon {
+      grid-column:1 !important;
+      grid-row:1 / 3 !important;
+      align-self:center !important;
+      justify-self:center !important;
+      width:32px !important;
+      height:32px !important;
+      margin:0 !important;
+      color:#c8ced8 !important;
+      stroke:currentColor !important;
+      fill:none !important;
+      font-size:30px !important;
+      line-height:1 !important;
+    }
+    #homeView .folder-card:first-child .tool-icon { color:#ffd400 !important; }
+    #homeView .folder-card h3 {
+      grid-column:2 !important;
+      grid-row:1 !important;
+      align-self:end !important;
+      margin:0 0 1px 0 !important;
+      padding:0 !important;
+      color:#f4f5f7 !important;
+      font-size:17px !important;
+      font-weight:750 !important;
+      line-height:1.1 !important;
+      white-space:nowrap !important;
+    }
+    #homeView .folder-subtitle {
+      display:block !important;
+      grid-column:2 !important;
+      grid-row:2 !important;
+      align-self:start !important;
+      margin:2px 0 0 !important;
+      padding:0 !important;
+      color:#979eaa !important;
+      font-size:12px !important;
+      font-weight:400 !important;
+      line-height:1.15 !important;
+      white-space:nowrap !important;
+    }
+    #homeView .folder-count {
+      position:static !important;
+      grid-column:3 !important;
+      grid-row:1 / 3 !important;
+      align-self:center !important;
+      justify-self:center !important;
+      width:31px !important;
+      min-width:31px !important;
+      height:31px !important;
+      padding:0 !important;
+      display:grid !important;
+      place-items:center !important;
+      border:0 !important;
+      border-radius:50% !important;
+      background:#30353f !important;
+      color:#eef0f3 !important;
+      font-size:13px !important;
+      font-weight:750 !important;
+      line-height:31px !important;
+      white-space:nowrap !important;
+    }
+    #homeView .folder-card:first-child .folder-count {
+      background:#ffd400 !important;
+      color:#111 !important;
+    }
+    #homeView .card-arrow {
+      position:static !important;
+      grid-column:4 !important;
+      grid-row:1 / 3 !important;
+      align-self:center !important;
+      justify-self:end !important;
+      margin:0 !important;
+      color:#bfc6d0 !important;
+      font-size:26px !important;
+      font-weight:300 !important;
+      line-height:1 !important;
+    }
+    @media(max-width:620px){
+      #homeView .dashboard { padding-left:8px !important; padding-right:8px !important; }
+      #homeView .folder-card,#homeView .folder-card.accent {
+        grid-template-columns:48px minmax(0,1fr) 34px 14px !important;
+        column-gap:10px !important;
+        height:72px !important;
+        min-height:72px !important;
+        padding:9px 10px 9px 9px !important;
+      }
+      #homeView .folder-icon,#homeView .tool-icon,#homeView .document-icon { width:29px !important; height:29px !important; font-size:28px !important; }
+      #homeView .folder-card h3 { font-size:16px !important; }
+      #homeView .folder-subtitle { font-size:11px !important; }
+      #homeView .folder-count { width:29px !important; min-width:29px !important; height:29px !important; font-size:12px !important; }
+      #homeView .card-arrow { font-size:24px !important; }
+    }
 
   </style>
 </head>
@@ -832,12 +943,6 @@
       );
     }
 
-    function updateHeroDate() {
-      const node = document.getElementById("heroDate");
-      if (!node) return;
-      const text = new Intl.DateTimeFormat("es-ES", {weekday:"long",day:"numeric",month:"long"}).format(new Date());
-      node.textContent = text.charAt(0).toUpperCase() + text.slice(1);
-    }
     function formatDate(dateValue) {
       try {
         return new Intl.DateTimeFormat(
@@ -866,16 +971,16 @@
       ).length;
 
       document.getElementById("pendingCount").textContent =
-        pendingTasks + (pendingTasks === 1 ? " abierto" : " abiertos");
+        pendingTasks;
 
       document.getElementById("completedCount").textContent =
-        completedTasks + (completedTasks === 1 ? " reparado" : " reparados");
+        completedTasks;
 
       document.getElementById("documentsCount").textContent =
-        database.documents.length + (database.documents.length === 1 ? " documento" : " documentos");
+        database.documents.length;
 
       document.getElementById("contactsCount").textContent =
-        database.contacts.length + " contactos";
+        database.contacts.length;
     }
 
     function goHome() {
@@ -1629,8 +1734,6 @@
       if (microsoftAccount) {
         status.textContent =
           microsoftAccount.username;
-        document.getElementById("homeSyncText").textContent = "OneDrive · Conectado";
-        document.getElementById("homeSyncDot").classList.add("connected");
 
         status.classList.add("connected");
 
@@ -1640,8 +1743,6 @@
         syncButton.classList.remove("hidden");
       } else {
         status.textContent = "Solo local";
-        document.getElementById("homeSyncText").textContent = "OneDrive · Solo local";
-        document.getElementById("homeSyncDot").classList.remove("connected");
         status.classList.remove("connected");
 
         loginButton.textContent =
@@ -1804,8 +1905,6 @@
       );
       status.textContent="Sincronizado";
       status.classList.add("connected");
-      document.getElementById("homeSyncText").textContent = "OneDrive · Sincronizado";
-      document.getElementById("homeSyncDot").classList.add("connected");
     }
     async function storedFileToBase64(fileInfo){
       if(fileInfo.data)return fileInfo.data.split(",")[1];
