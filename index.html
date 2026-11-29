@@ -657,6 +657,7 @@
         tasks: [],
         documents: [],
         contacts: [],
+        deletedTaskIds: [],
         updatedAt: new Date().toISOString()
       };
     }
@@ -682,6 +683,10 @@
 
           contacts: Array.isArray(parsedData.contacts)
             ? parsedData.contacts
+            : [],
+
+          deletedTaskIds: Array.isArray(parsedData.deletedTaskIds)
+            ? parsedData.deletedTaskIds
             : [],
 
           updatedAt:
@@ -1082,6 +1087,11 @@
       if (!confirmation) {
         return;
       }
+
+      database.deletedTaskIds = Array.from(new Set([
+        ...(database.deletedTaskIds || []),
+        taskId
+      ]));
 
       database.tasks = database.tasks.filter(
         function (task) {
@@ -1568,10 +1578,17 @@
     }
 
     function mergeDatabases(localDatabase, cloudDatabase) {
+      const deletedTaskIds = Array.from(new Set([
+        ...(localDatabase.deletedTaskIds || []),
+        ...(cloudDatabase.deletedTaskIds || [])
+      ]));
+      const deletedSet = new Set(deletedTaskIds);
       return {
-        tasks: mergeById(localDatabase.tasks, cloudDatabase.tasks),
+        tasks: mergeById(localDatabase.tasks, cloudDatabase.tasks)
+          .filter(function (task) { return !deletedSet.has(task.id); }),
         documents: mergeById(localDatabase.documents, cloudDatabase.documents),
         contacts: mergeById(localDatabase.contacts, cloudDatabase.contacts),
+        deletedTaskIds,
         updatedAt: new Date().toISOString()
       };
     }
@@ -1580,7 +1597,7 @@
       try{
         const cloudText=await callMicrosoftGraph("/me/drive/special/approot:/r19-management.json:/content",{responseType:"text"});
         const cloud=JSON.parse(cloudText);
-        database={tasks:Array.isArray(cloud.tasks)?cloud.tasks:[],documents:Array.isArray(cloud.documents)?cloud.documents:[],contacts:Array.isArray(cloud.contacts)?cloud.contacts:[],updatedAt:cloud.updatedAt||new Date().toISOString()};
+        database={tasks:Array.isArray(cloud.tasks)?cloud.tasks:[],documents:Array.isArray(cloud.documents)?cloud.documents:[],contacts:Array.isArray(cloud.contacts)?cloud.contacts:[],deletedTaskIds:Array.isArray(cloud.deletedTaskIds)?cloud.deletedTaskIds:[],updatedAt:cloud.updatedAt||new Date().toISOString()};
         localStorage.setItem(STORAGE_KEY,JSON.stringify(database)); updateCounters(); if(currentSection)renderCurrentSection();
         const status=document.getElementById("connectionStatus"); status.textContent="OneDrive conectado"; status.classList.add("connected");
       }catch(error){if(error.status===404){await synchronizeOneDrive();return;}throw error;}
@@ -1822,7 +1839,6 @@
     document.addEventListener("visibilitychange", function () {
       if (document.visibilityState === "visible") autoSynchronizeR19();
     });
-    setInterval(autoSynchronizeR19, 20000);
 
     updateCounters();
 
