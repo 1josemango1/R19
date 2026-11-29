@@ -17,7 +17,11 @@
   <title>R19 Management</title>
 
   <!-- Microsoft Authentication Library -->
-  <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@4.26.2/lib/msal-browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@4.26.2/lib/msal-browser.min.js">    document.addEventListener("DOMContentLoaded", function () {
+      updateHeroDate();
+      updateCounters();
+    });
+  </script>
 
   <style>
     :root {
@@ -708,6 +712,184 @@
       white-space:nowrap !important;
     }
 
+  
+
+    /* ===== R19 FIX ESTABLE: logo + fecha + estado OneDrive ===== */
+    #homeView .hero-logo-r19 {
+      display:block !important;
+      width:58px !important;
+      height:58px !important;
+      flex:0 0 58px !important;
+      border-radius:14px !important;
+      background-color:#ffd400 !important;
+      background-image:url("./icon-192.png") !important;
+      background-position:center !important;
+      background-repeat:no-repeat !important;
+      background-size:cover !important;
+      color:transparent !important;
+      font-size:0 !important;
+      overflow:hidden !important;
+    }
+    #homeView .hero-logo-text { min-width:0 !important; }
+    #homeView .hero-date {
+      display:block !important;
+      min-height:16px !important;
+      margin-top:6px !important;
+      color:#fff !important;
+      opacity:.88 !important;
+      font-size:11px !important;
+      font-weight:600 !important;
+      letter-spacing:.1px !important;
+      line-height:1.2 !important;
+      white-space:nowrap !important;
+    }
+    #homeView .footer-note {
+      margin:18px 0 0 !important;
+      padding:0 !important;
+      border:0 !important;
+      display:flex !important;
+      align-items:center !important;
+      justify-content:center !important;
+      gap:8px !important;
+      color:#aeb5bf !important;
+      font-size:12px !important;
+    }
+    #homeView .sync-cloud { width:23px !important; height:23px !important; fill:none !important; stroke:#b7bec8 !important; stroke-width:1.7 !important; stroke-linecap:round !important; stroke-linejoin:round !important; }
+    #homeView .sync-dot { display:inline-block !important; width:8px !important; height:8px !important; flex:0 0 8px !important; border-radius:50% !important; background:#68727d !important; }
+    #homeView .sync-dot.connected { background:#39d98a !important; box-shadow:0 0 0 3px rgba(57,217,138,.10) !important; }
+    #homeView .footer-note.connected #homeSyncText { color:#c8ced6 !important; }
+
+  
+
+    /* ===== R19 AJUSTE FINAL DE PROPORCIONES (referencia 30-11) ===== */
+    #homeView .hero-top { padding:20px 22px !important; align-items:flex-start !important; }
+    #homeView .hero-brand { gap:14px !important; align-items:flex-start !important; }
+    #homeView .hero-logo-r19 { width:66px !important; height:66px !important; flex-basis:66px !important; border-radius:15px !important; }
+    #homeView .hero-logo-text strong { font-size:31px !important; line-height:1 !important; margin-top:4px !important; }
+    #homeView .hero-logo-text span { margin-top:7px !important; font-size:10px !important; letter-spacing:3.6px !important; }
+    #homeView .hero-date { margin-top:7px !important; font-size:11px !important; }
+    #homeView .dashboard { padding:25px 14px 18px !important; }
+    #homeView .dashboard-heading { margin:0 10px 14px !important; }
+    #homeView .dashboard-heading h2 { font-size:29px !important; line-height:1 !important; }
+    #homeView .dashboard-heading p { margin-top:6px !important; font-size:15px !important; }
+    #homeView .folder-grid { border-radius:8px !important; }
+    #homeView .folder-card,#homeView .folder-card.accent {
+      grid-template-columns:64px minmax(0,1fr) 38px 18px !important;
+      column-gap:12px !important;
+      height:76px !important; min-height:76px !important;
+      padding:10px 14px 10px 13px !important;
+    }
+    #homeView .folder-icon,#homeView .tool-icon,#homeView .document-icon { width:33px !important; height:33px !important; font-size:31px !important; }
+    #homeView .folder-card h3 { font-size:17px !important; }
+    #homeView .folder-subtitle { font-size:12px !important; }
+    #homeView .folder-count { width:30px !important; min-width:30px !important; height:30px !important; font-size:13px !important; }
+    #homeView .card-arrow { font-size:25px !important; }
+    #homeView .new-incident-button { min-height:53px !important; margin:18px 0 0 !important; border-radius:9px !important; font-size:16px !important; }
+    #homeView .new-incident-button span { font-size:31px !important; }
+    #homeView .footer-note { margin-top:15px !important; }
+    #homeView .microsoft-panel { margin-top:10px !important; }
+    @media(max-width:620px){
+      #homeView .hero-top { padding:18px 18px !important; }
+      #homeView .hero-logo-r19 { width:58px !important; height:58px !important; flex-basis:58px !important; }
+      #homeView .hero-logo-text strong { font-size:27px !important; }
+      #homeView .hero-logo-text span { font-size:9px !important; letter-spacing:3px !important; }
+      #homeView .hero-date { font-size:10.5px !important; margin-top:6px !important; }
+      #homeView .dashboard { padding:23px 8px 17px !important; }
+      #homeView .dashboard-heading { margin:0 8px 13px !important; }
+      #homeView .dashboard-heading h2 { font-size:27px !important; }
+      #homeView .dashboard-heading p { font-size:14px !important; }
+      #homeView .folder-card,#homeView .folder-card.accent {
+        grid-template-columns:52px minmax(0,1fr) 32px 14px !important;
+        column-gap:9px !important;
+        height:70px !important; min-height:70px !important;
+        padding:8px 10px 8px 9px !important;
+      }
+      #homeView .folder-icon,#homeView .tool-icon,#homeView .document-icon { width:29px !important; height:29px !important; font-size:28px !important; }
+      #homeView .folder-card h3 { font-size:15.5px !important; }
+      #homeView .folder-subtitle { font-size:10.5px !important; }
+      #homeView .folder-count { width:29px !important; min-width:29px !important; height:29px !important; font-size:12px !important; }
+      #homeView .card-arrow { font-size:23px !important; }
+      #homeView .new-incident-button { min-height:50px !important; margin-top:14px !important; border-radius:8px !important; font-size:15.5px !important; }
+      #homeView .footer-note { margin-top:13px !important; font-size:11.5px !important; }
+    }
+
+  
+
+    /* ===== CORRECCION QUIRURGICA CABECERA ===== */
+    #homeView .hero-actions {
+      position:absolute !important;
+      top:20px !important;
+      right:22px !important;
+      z-index:4 !important;
+      display:flex !important;
+      align-items:center !important;
+      gap:10px !important;
+    }
+    #homeView .notification-button {
+      position:relative !important;
+      width:46px !important;
+      height:46px !important;
+      min-width:46px !important;
+      display:grid !important;
+      place-items:center !important;
+      padding:0 !important;
+      border:1.5px solid rgba(255,255,255,.92) !important;
+      border-radius:50% !important;
+      background:rgba(0,0,0,.24) !important;
+      color:#fff !important;
+      box-shadow:none !important;
+      overflow:visible !important;
+    }
+    #homeView .notification-button svg {
+      display:block !important;
+      width:23px !important;
+      height:23px !important;
+      fill:none !important;
+      stroke:#fff !important;
+      stroke-width:1.8 !important;
+      stroke-linecap:round !important;
+      stroke-linejoin:round !important;
+    }
+    #homeView .notification-badge {
+      position:absolute !important;
+      top:-6px !important;
+      right:-6px !important;
+      min-width:20px !important;
+      width:auto !important;
+      height:20px !important;
+      display:grid !important;
+      place-items:center !important;
+      padding:0 5px !important;
+      border:2px solid #fff !important;
+      border-radius:999px !important;
+      background:#ffd400 !important;
+      color:#111 !important;
+      font-size:10px !important;
+      font-weight:900 !important;
+      line-height:1 !important;
+    }
+    #homeView .notification-badge.hidden { display:none !important; }
+    #homeView .profile-button { width:46px !important; height:46px !important; min-width:46px !important; background:rgba(0,0,0,.24) !important; }
+    #homeView .hero-date {
+      display:block !important;
+      visibility:visible !important;
+      opacity:.92 !important;
+      min-height:15px !important;
+      margin-top:7px !important;
+      color:#fff !important;
+      font-size:11px !important;
+      font-weight:600 !important;
+      line-height:1.2 !important;
+      letter-spacing:.1px !important;
+      white-space:nowrap !important;
+    }
+    @media(max-width:620px){
+      #homeView .hero-actions { top:18px !important; right:16px !important; gap:7px !important; }
+      #homeView .notification-button,#homeView .profile-button { width:42px !important; height:42px !important; min-width:42px !important; }
+      #homeView .notification-button svg { width:21px !important; height:21px !important; }
+      #homeView .notification-badge { top:-5px !important; right:-5px !important; min-width:19px !important; height:19px !important; font-size:9.5px !important; }
+    }
+
   </style>
 </head>
 
@@ -743,7 +925,7 @@
             <button class="folder-card" type="button" onclick="openSection('contacts')"><svg class="document-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"></circle><circle cx="17" cy="9" r="2.5"></circle><path d="M2.5 20c.5-4 2.3-6 5.5-6s5 2 5.5 6M13.5 15c3.4-.8 6.5 1 7 5"></path></svg><h3>Contactos</h3><span class="folder-subtitle">Directorio de la comunidad</span><span id="contactsCount" class="folder-count">0</span><span class="card-arrow">›</span></button>
           </div>
           <button class="new-incident-button" type="button" onclick="openSection('pending')"><span>＋</span>Nueva incidencia</button>
-          <div class="footer-note"><span>☁</span><span id="homeSyncDot" class="sync-dot"></span><span id="homeSyncText">OneDrive · Solo local</span></div>
+          <div id="homeSyncStatus" class="footer-note"><svg class="sync-cloud" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .7-7.9A6 6 0 0 0 6.4 8.7 4.7 4.7 0 0 0 7 18Z"></path></svg><span id="homeSyncDot" class="sync-dot"></span><span id="homeSyncText">OneDrive · Solo local</span></div>
         </div>
         <div class="microsoft-panel"><span id="connectionStatus" class="status">Solo local</span><button id="syncButton" class="button hidden" type="button">↻ Sincronizar</button><button id="loginButton" class="button" type="button">☁ Conectar OneDrive</button></div>
       </section>
@@ -870,6 +1052,7 @@
       );
 
       updateHeroDate();
+    window.setInterval(updateHeroDate, 60000);
     updateCounters();
 
       if (microsoftAccount) {
@@ -896,12 +1079,22 @@
       );
     }
 
+    function setHomeSyncState(label, connected) {
+      const text = document.getElementById("homeSyncText");
+      const dot = document.getElementById("homeSyncDot");
+      const status = document.getElementById("homeSyncStatus");
+      if (text) text.textContent = "OneDrive · " + label;
+      if (dot) dot.classList.toggle("connected", !!connected);
+      if (status) status.classList.toggle("connected", !!connected);
+    }
+
     function updateHeroDate() {
       const node = document.getElementById("heroDate");
       if (!node) return;
+      const now = new Date();
       const text = new Intl.DateTimeFormat("es-ES", {
-        weekday: "long", day: "numeric", month: "long"
-      }).format(new Date());
+        weekday:"long", day:"numeric", month:"long", year:"numeric"
+      }).format(now);
       node.textContent = text.charAt(0).toUpperCase() + text.slice(1);
     }
 
