@@ -497,6 +497,65 @@
       .folder-icon { font-size: 34px; }
       .tool-icon,.document-icon { width: 36px; height: 36px; }
     }
+  
+    /* R19 tareas: optimizacion movil */
+    @media (max-width: 620px) {
+      .list-item {
+        display: block;
+        padding: 16px;
+        border-radius: 18px;
+        overflow: hidden;
+      }
+      .item-title { font-size: 18px; }
+      .item-notes { font-size: 15px; line-height: 1.35; }
+      .attachments { width: 100%; margin-top: 12px; }
+      .attachment {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        text-align: left;
+      }
+      .item-actions {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 9px;
+        width: 100%;
+        margin-top: 16px;
+      }
+      .item-actions .button {
+        width: 100%;
+        min-height: 44px;
+        padding: 11px 12px;
+        white-space: normal;
+        line-height: 1.2;
+      }
+      .section-header h2 { font-size: 28px; }
+      .panel { padding: 16px; }
+    }
+  
+    .hero-logo-r19 { display:grid; place-items:center; background:var(--yellow); color:#111; font-weight:950; font-size:17px; letter-spacing:-.4px; }
+    .resolve-modal { position:fixed; inset:0; z-index:1000; display:grid; place-items:center; padding:18px; background:rgba(0,0,0,.72); backdrop-filter:blur(8px); }
+    .resolve-modal-card { width:min(520px,100%); padding:22px; border:1px solid #ffffff24; border-radius:24px; background:#232426; box-shadow:0 24px 80px #000b; }
+    .resolve-modal-card h3 { margin:0 0 8px; font-size:26px; }
+    .resolve-task-name { margin:0 0 18px; color:var(--yellow); font-weight:800; }
+    .resolve-modal-handle { display:none; }
+    .resolve-modal-actions { display:grid; grid-template-columns:1fr 1.4fr; gap:10px; margin-top:8px; }
+    .button:disabled { opacity:.48; cursor:not-allowed; filter:saturate(.35); }
+    .sent-admin-button { border-color:#28634e; color:#7ee2b8; }
+    @media(max-width:620px){
+      .microsoft-panel { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0 8px; padding:12px; border-radius:20px; }
+      .microsoft-panel .status { display:flex; align-items:center; justify-content:center; min-height:44px; margin:0; border-color:#28634e; color:#7ee2b8; }
+      .microsoft-panel #syncButton { min-height:44px; width:100%; }
+      .microsoft-panel #loginButton { grid-column:1 / -1; min-height:44px; width:100%; background:#1b2026; }
+      .resolve-modal { align-items:end; padding:0; }
+      .resolve-modal-card { width:100%; padding:16px 16px calc(18px + env(safe-area-inset-bottom)); border-radius:26px 26px 0 0; }
+      .resolve-modal-handle { display:block; width:46px; height:5px; margin:0 auto 18px; border-radius:99px; background:#73767b; }
+      .resolve-modal-actions { grid-template-columns:1fr; }
+      .resolve-modal-actions .button { min-height:48px; }
+    }
   </style>
 </head>
 
@@ -506,7 +565,7 @@
     <section id="homeView">
       <div class="hero">
         <div class="hero-top">
-          <div class="hero-brand"><img class="hero-logo" src="logo-r19.png" alt="R19"><div class="hero-logo-text"><strong>R19</strong><span>MANAGEMENT</span></div></div>
+          <div class="hero-brand"><div class="hero-logo hero-logo-r19" aria-label="R19">R19</div><div class="hero-logo-text"><strong>R19</strong><span>MANAGEMENT</span></div></div>
           <button class="profile-button" type="button" aria-label="Perfil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 21c.8-4.4 3.2-6.6 7.5-6.6s6.7 2.2 7.5 6.6"></path></svg></button>
         </div>
         <div class="hero-title"><h1>R19 Management</h1><p>Comunidad Roble 19</p></div>
@@ -543,6 +602,20 @@
     </section>
 
   </main>
+
+    <div id="resolveModal" class="resolve-modal hidden" role="dialog" aria-modal="true" aria-labelledby="resolveModalTitle">
+      <div class="resolve-modal-card">
+        <div class="resolve-modal-handle"></div>
+        <h3 id="resolveModalTitle">Pasar a solucionado</h3>
+        <p id="resolveTaskName" class="resolve-task-name"></p>
+        <label for="resolutionComments">Comentarios de la solución</label>
+        <textarea id="resolutionComments" maxlength="1500" placeholder="Describe qué se ha reparado, quién lo ha realizado o cualquier observación final."></textarea>
+        <div class="resolve-modal-actions">
+          <button id="cancelResolveButton" class="button" type="button">Cancelar</button>
+          <button id="confirmResolveButton" class="button primary" type="button">✓ Confirmar solución</button>
+        </div>
+      </div>
+    </div>
 
   <script>
     "use strict";
@@ -794,7 +867,7 @@
           ></textarea>
 
           <label for="taskFiles">
-            Fotografías o documentos
+            Fotografías o documentos (máximo 5)
           </label>
 
           <input
@@ -855,7 +928,8 @@
         const completedInformation = task.completedAt
           ? `<div class="item-meta" style="color:#34d399;font-weight:750;">
                ✓ Solucionado el ${escapeHTML(formatDate(task.completedAt))}
-             </div>`
+             </div>
+             ${task.resolutionComments ? `<div class="item-notes"><strong>Resolución:</strong><br>${escapeHTML(task.resolutionComments)}</div>` : ""}`
           : "";
 
         taskElement.innerHTML = `
@@ -871,7 +945,9 @@
           <div class="item-actions">
             ${!task.completed ? `
               <button class="button small solve-task-button" type="button">✓ Pasar a solucionado</button>
-              <button class="button small send-admin-button" type="button">✉ Enviar a ADMON</button>
+              <button class="button small send-admin-button ${task.sentToAdminAt ? "sent-admin-button" : ""}" type="button" ${task.sentToAdminAt ? "disabled" : ""}>
+                ${task.sentToAdminAt ? "✓ Enviado a ADMON" : "✉ Enviar a ADMON"}
+              </button>
             ` : `
               <button class="button small reopen-task-button" type="button">↩ Reabrir</button>
             `}
@@ -888,10 +964,7 @@
         const solveButton = taskElement.querySelector(".solve-task-button");
         if (solveButton) {
           solveButton.addEventListener("click", function () {
-            const confirmation = window.confirm(
-              `¿Confirmas que la tarea “${task.title}” está solucionada?`
-            );
-            if (confirmation) toggleTaskCompleted(task.id, true);
+            openResolveModal(task.id);
           });
         }
 
@@ -925,6 +998,10 @@
       const title = document.getElementById("taskTitle").value.trim();
       const notes = document.getElementById("taskNotes").value.trim();
       const selectedFiles = Array.from(document.getElementById("taskFiles").files);
+      if (selectedFiles.length > 5) {
+        alert("Puedes añadir un máximo de 5 fotografías o documentos por incidencia.");
+        return;
+      }
       if (selectedFiles.length && !microsoftAccount) {
         alert("Conecta primero OneDrive para guardar los archivos de forma segura.");
         return;
@@ -937,6 +1014,37 @@
       database.tasks.push({id:taskId,title,notes,completed:false,createdAt:new Date().toISOString(),completedAt:null,sentToAdminAt:null,attachments});
       saveDatabase();
       renderCurrentSection();
+    }
+
+    let resolvingTaskId = null;
+
+    function openResolveModal(taskId) {
+      const task = database.tasks.find(function (item) { return item.id === taskId; });
+      if (!task) return;
+      resolvingTaskId = taskId;
+      document.getElementById("resolveTaskName").textContent = task.title;
+      document.getElementById("resolutionComments").value = task.resolutionComments || "";
+      document.getElementById("resolveModal").classList.remove("hidden");
+      setTimeout(function () { document.getElementById("resolutionComments").focus(); }, 50);
+    }
+
+    function closeResolveModal() {
+      resolvingTaskId = null;
+      document.getElementById("resolveModal").classList.add("hidden");
+    }
+
+    function confirmResolvedTask() {
+      if (!resolvingTaskId) return;
+      const comments = document.getElementById("resolutionComments").value.trim();
+      if (!comments) {
+        alert("Añade un comentario indicando cómo se ha solucionado la incidencia.");
+        return;
+      }
+      const task = database.tasks.find(function (item) { return item.id === resolvingTaskId; });
+      if (!task) return;
+      task.resolutionComments = comments;
+      closeResolveModal();
+      toggleTaskCompleted(task.id, true);
     }
 
     function toggleTaskCompleted(taskId, completed) {
@@ -1688,6 +1796,33 @@
             });
         }
       );
+
+    document.getElementById("cancelResolveButton").addEventListener("click", closeResolveModal);
+    document.getElementById("confirmResolveButton").addEventListener("click", confirmResolvedTask);
+    document.getElementById("resolveModal").addEventListener("click", function (event) {
+      if (event.target.id === "resolveModal") closeResolveModal();
+    });
+
+    let autoSyncInProgress = false;
+
+    async function autoSynchronizeR19() {
+      if (!microsoftAccount || autoSyncInProgress || !navigator.onLine) return;
+      autoSyncInProgress = true;
+      try {
+        await synchronizeOneDrive();
+      } catch (error) {
+        console.warn("Sincronizacion automatica pendiente:", error);
+      } finally {
+        autoSyncInProgress = false;
+      }
+    }
+
+    window.addEventListener("focus", autoSynchronizeR19);
+    window.addEventListener("online", autoSynchronizeR19);
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") autoSynchronizeR19();
+    });
+    setInterval(autoSynchronizeR19, 20000);
 
     updateCounters();
 
