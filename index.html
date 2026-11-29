@@ -649,6 +649,65 @@
       #homeView .new-incident-button { min-height:56px !important; margin-top:18px !important; font-size:17px !important; }
     }
 
+  
+
+    /* ===== R19 COMBINADO: panel lineal + Nueva incidencia aprobada ===== */
+    #homeView .folder-grid {
+      display:block !important; overflow:hidden !important; width:100% !important;
+      margin:0 !important; padding:0 !important; background:#15181c !important;
+      border:1px solid #30353c !important; border-radius:9px !important; box-shadow:none !important;
+    }
+    #homeView .folder-card, #homeView .folder-card.accent {
+      position:relative !important; display:grid !important;
+      grid-template-columns:62px minmax(0,1fr) 38px 18px !important;
+      grid-template-rows:1fr 1fr !important; column-gap:12px !important; align-items:center !important;
+      width:100% !important; height:78px !important; min-height:78px !important;
+      margin:0 !important; padding:10px 15px 10px 13px !important;
+      border:0 !important; border-bottom:1px solid #30353c !important; border-radius:0 !important;
+      background:#15181c !important; color:#f5f6f8 !important; box-shadow:none !important; text-align:left !important;
+    }
+    #homeView .folder-card:last-child { border-bottom:0 !important; }
+    #homeView .folder-card::before { display:none !important; }
+    #homeView .folder-card::after { content:"" !important; position:absolute !important; left:0 !important; top:0 !important; bottom:0 !important; width:0 !important; background:#ffd400 !important; }
+    #homeView .folder-card:first-child::after { width:4px !important; }
+    #homeView .folder-card:hover,#homeView .folder-card:active { transform:none !important; background:#181c20 !important; }
+    #homeView .folder-icon,#homeView .tool-icon,#homeView .document-icon {
+      grid-column:1 !important; grid-row:1 / 3 !important; align-self:center !important; justify-self:center !important;
+      width:32px !important; height:32px !important; margin:0 !important; color:#c8ced8 !important;
+      stroke:currentColor !important; fill:none !important; font-size:30px !important; line-height:1 !important;
+    }
+    #homeView .folder-card:first-child .tool-icon { color:#ffd400 !important; }
+    #homeView .folder-card h3 { grid-column:2 !important; grid-row:1 !important; align-self:end !important; margin:0 0 1px !important; padding:0 !important; color:#f5f6f8 !important; font-size:17px !important; font-weight:750 !important; line-height:1.1 !important; white-space:nowrap !important; }
+    #homeView .folder-subtitle { display:block !important; grid-column:2 !important; grid-row:2 !important; align-self:start !important; margin:2px 0 0 !important; padding:0 !important; color:#979eaa !important; font-size:12px !important; font-weight:400 !important; line-height:1.15 !important; white-space:nowrap !important; }
+    #homeView .folder-count { position:static !important; grid-column:3 !important; grid-row:1 / 3 !important; align-self:center !important; justify-self:center !important; width:31px !important; min-width:31px !important; height:31px !important; padding:0 !important; display:grid !important; place-items:center !important; border:0 !important; border-radius:50% !important; background:#30353f !important; color:#eef0f3 !important; font-size:13px !important; font-weight:750 !important; line-height:1 !important; white-space:nowrap !important; }
+    #homeView .folder-card:first-child .folder-count { background:#ffd400 !important; color:#111 !important; }
+    #homeView .card-arrow { position:static !important; grid-column:4 !important; grid-row:1 / 3 !important; align-self:center !important; justify-self:end !important; margin:0 !important; color:#bfc6d0 !important; font-size:25px !important; font-weight:300 !important; line-height:1 !important; }
+    /* congelar el botón aprobado */
+    #homeView .new-incident-button { appearance:none !important; -webkit-appearance:none !important; width:100% !important; min-height:58px !important; display:flex !important; align-items:center !important; justify-content:center !important; gap:12px !important; margin:22px 0 0 !important; padding:0 20px !important; border:2px solid #ffd400 !important; border-radius:16px !important; background:transparent !important; color:#ffd400 !important; box-shadow:none !important; font:inherit !important; font-size:18px !important; font-weight:800 !important; line-height:1 !important; text-align:center !important; }
+    #homeView .new-incident-button span { display:inline-block !important; color:#ffd400 !important; font-size:34px !important; font-weight:300 !important; line-height:.8 !important; }
+    @media(max-width:620px){
+      #homeView .folder-card,#homeView .folder-card.accent { grid-template-columns:48px minmax(0,1fr) 32px 14px !important; column-gap:9px !important; height:72px !important; min-height:72px !important; padding:9px 10px 9px 9px !important; }
+      #homeView .folder-icon,#homeView .tool-icon,#homeView .document-icon { width:29px !important; height:29px !important; font-size:28px !important; }
+      #homeView .folder-card h3 { font-size:16px !important; }
+      #homeView .folder-subtitle { font-size:11px !important; }
+      #homeView .folder-count { width:29px !important; min-width:29px !important; height:29px !important; font-size:12px !important; }
+      #homeView .card-arrow { font-size:23px !important; }
+      #homeView .new-incident-button { min-height:56px !important; margin-top:18px !important; font-size:17px !important; }
+    }
+
+  
+    /* Fecha dinámica en cabecera */
+    #homeView .hero-date {
+      display:block !important;
+      margin-top:7px !important;
+      color:#ffffffde !important;
+      font-size:12px !important;
+      font-weight:600 !important;
+      letter-spacing:.1px !important;
+      text-transform:none !important;
+      white-space:nowrap !important;
+    }
+
   </style>
 </head>
 
@@ -810,7 +869,8 @@
         JSON.stringify(database)
       );
 
-      updateCounters();
+      updateHeroDate();
+    updateCounters();
 
       if (microsoftAccount) {
         synchronizeOneDrive().catch(function (error) {
@@ -834,6 +894,15 @@
           return characters[character];
         }
       );
+    }
+
+    function updateHeroDate() {
+      const node = document.getElementById("heroDate");
+      if (!node) return;
+      const text = new Intl.DateTimeFormat("es-ES", {
+        weekday: "long", day: "numeric", month: "long"
+      }).format(new Date());
+      node.textContent = text.charAt(0).toUpperCase() + text.slice(1);
     }
 
     function formatDate(dateValue) {
@@ -864,16 +933,16 @@
       ).length;
 
       document.getElementById("pendingCount").textContent =
-        pendingTasks + (pendingTasks === 1 ? " abierto" : " abiertos");
+        pendingTasks;
 
       document.getElementById("completedCount").textContent =
-        completedTasks + (completedTasks === 1 ? " reparado" : " reparados");
+        completedTasks;
 
       document.getElementById("documentsCount").textContent =
-        database.documents.length + (database.documents.length === 1 ? " documento" : " documentos");
+        database.documents.length;
 
       document.getElementById("contactsCount").textContent =
-        database.contacts.length + " contactos";
+        database.contacts.length;
     }
 
     function goHome() {
@@ -1098,7 +1167,7 @@
             const confirmation = window.confirm(
               `¿Confirmas que quieres reabrir la tarea “${task.title}”?`
             );
-            if (confirmation) toggleTaskCompleted(task.id, false);
+            if (confirmation) toggleTaskCompleted(task.id, false).catch(showMicrosoftError);
           });
         }
 
@@ -1131,11 +1200,13 @@
         return;
       }
       const taskId = crypto.randomUUID();
+      const createdAt = new Date().toISOString();
+      const folderName = recordFolderName(createdAt,title);
       const attachments = [];
       for (const file of selectedFiles) {
-        attachments.push(await uploadFileToAppFolder(file, `pendientes/${taskId}`));
+        attachments.push(await uploadFileToAppFolder(file, `pendientes/${folderName}`));
       }
-      database.tasks.push({id:taskId,title,notes,completed:false,createdAt:new Date().toISOString(),completedAt:null,sentToAdminAt:null,attachments});
+      database.tasks.push({id:taskId,title,notes,completed:false,createdAt,completedAt:null,sentToAdminAt:null,attachments,folderName});
       saveDatabase();
       renderCurrentSection();
     }
@@ -1168,10 +1239,31 @@
       if (!task) return;
       task.resolutionComments = comments;
       closeResolveModal();
-      toggleTaskCompleted(task.id, true);
+      toggleTaskCompleted(task.id, true).catch(showMicrosoftError);
     }
 
-    function toggleTaskCompleted(taskId, completed) {
+    async function moveTaskAttachments(task, completed) {
+      if (!microsoftAccount || !(task.attachments || []).length) return;
+      const oldFolders = new Set();
+      const targetRoot = completed ? "reparados" : "pendientes";
+      const dateValue = completed ? (task.completedAt || new Date().toISOString()) : task.createdAt;
+      const newFolderName = recordFolderName(dateValue, task.title);
+      for (const attachment of task.attachments) {
+        if (!attachment.path) continue;
+        const oldPath = attachment.path;
+        const oldParts = oldPath.split("/"); oldParts.pop(); oldFolders.add(oldParts.join("/"));
+        const blob = await callMicrosoftGraph(`/me/drive/special/approot:/${encodeGraphPath(oldPath)}:/content`, {responseType:"blob"});
+        const replacement = await uploadFileToAppFolder(new File([blob], attachment.name, {type:attachment.type || blob.type}), `${targetRoot}/${newFolderName}`);
+        await callMicrosoftGraph(`/me/drive/special/approot:/${encodeGraphPath(oldPath)}`, {method:"DELETE"});
+        Object.assign(attachment,replacement);
+      }
+      task.folderName = newFolderName;
+      for (const folder of oldFolders) {
+        try { await callMicrosoftGraph(`/me/drive/special/approot:/${encodeGraphPath(folder)}`, {method:"DELETE"}); } catch(error) { if(error.status!==404) console.warn(error); }
+      }
+    }
+
+    async function toggleTaskCompleted(taskId, completed) {
       const task = database.tasks.find(
         function (currentTask) {
           return currentTask.id === taskId;
@@ -1188,6 +1280,8 @@
         ? new Date().toISOString()
         : null;
 
+      try { await moveTaskAttachments(task, completed); }
+      catch(error) { showMicrosoftError(error); }
       saveDatabase();
       renderCurrentSection();
     }
@@ -1328,8 +1422,10 @@
       const category=document.getElementById("documentCategory").value.trim();
       const selectedFile=document.getElementById("documentFile").files[0];
       const documentId=crypto.randomUUID();
-      const storedFile=await uploadFileToAppFolder(selectedFile,`documentacion/${documentId}`);
-      database.documents.push({id:documentId,title,category,fileName:storedFile.name,file:storedFile,createdAt:new Date().toISOString()});
+      const createdAt=new Date().toISOString();
+      const folderName=recordFolderName(createdAt,title);
+      const storedFile=await uploadFileToAppFolder(selectedFile,`documentacion/${folderName}`);
+      database.documents.push({id:documentId,title,category,fileName:storedFile.name,file:storedFile,createdAt,folderName});
       saveDatabase();
       renderCurrentSection();
     }
@@ -1540,6 +1636,13 @@
 
     function sanitizeFileName(name) {
       return String(name).replace(/[\\/:*?"<>|#%]/g,"_").replace(/\s+/g," ").trim();
+    }
+    function folderDate(dateValue) {
+      const d = new Date(dateValue || Date.now());
+      return [String(d.getDate()).padStart(2,"0"), String(d.getMonth()+1).padStart(2,"0"), d.getFullYear()].join("-");
+    }
+    function recordFolderName(dateValue,title) {
+      return sanitizeFileName(folderDate(dateValue) + " - " + title).slice(0,120);
     }
     function encodeGraphPath(path) {
       return path.split("/").map(function(segment){return encodeURIComponent(segment);}).join("/");
