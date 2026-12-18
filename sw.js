@@ -2,13 +2,15 @@
    R19 Management · service worker
    - Permite abrir la app sin conexión (con los datos guardados en el dispositivo).
    - HTML, CSS y JS: primero red (así siempre se ve la última versión publicada)
-     y, si no hay conexión, la copia guardada.
+     y, si no hay conexión, la copia guardada. Se pide siempre al servidor
+     ("no-cache"): GitHub Pages deja guardar los archivos 10 minutos en la memoria
+     del navegador y, sin esto, una actualización podía tardar en verse.
    - Imágenes y librería de Microsoft: copia guardada, actualizándose en segundo plano.
    - Nunca guarda en caché las llamadas a Microsoft Graph ni al inicio de sesión.
    Si cambias imágenes o iconos, sube el número de CACHE_VERSION.
    ============================================================ */
 
-const CACHE_VERSION = "r19-v3-3";
+const CACHE_VERSION = "r19-v3-4";
 const NETWORK_TIMEOUT_MS = 4000;
 
 const MSAL_URL = "https://cdn.jsdelivr.net/npm/@azure/msal-browser@4.26.2/lib/msal-browser.min.js";
@@ -30,7 +32,8 @@ const PRECACHE_URLS = [
 self.addEventListener("install", function (event) {
   event.waitUntil((async function () {
     const cache = await caches.open(CACHE_VERSION);
-    await cache.addAll(PRECACHE_URLS);
+    /* "reload": al instalar una versión nueva, descarga los archivos del servidor, no de la memoria del navegador. */
+    await cache.addAll(PRECACHE_URLS.map(function (url) { return new Request(url, { cache: "reload" }); }));
 
     try {
       const response = await fetch(new Request(MSAL_URL, { mode: "cors", credentials: "omit" }));
@@ -94,7 +97,8 @@ async function networkFirst(request, cacheKey) {
   const cache = await caches.open(CACHE_VERSION);
   const key = cacheKey || request;
 
-  const network = fetch(request).then(function (response) {
+  /* Se pregunta siempre al servidor; si el archivo no ha cambiado, responde muy rápido. */
+  const network = fetch(new Request(request.url, { cache: "no-cache", credentials: "same-origin" })).then(function (response) {
     if (response.ok) cache.put(key, response.clone());
     return response;
   });

@@ -439,12 +439,24 @@ p {
 
 /* Rótulo pequeño en amarillo encima de «Roble 19» */
 .hero-title .hero-kicker {
-  margin: 0 0 6px;
+  margin: 0 0 7px;
   color: var(--brand);
-  font-size: 11px;
+  font-size: 9px;
   font-weight: 800;
   letter-spacing: 0.22em;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+/* Línea con hexágonos entre «JMPS WORK APPS» y «Roble 19» */
+.hero-rule {
+  margin: 0 0 9px;
+  color: var(--brand);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
+}
+
+.hero-rule svg {
+  display: block;
+  overflow: visible;
 }
 
 .home-body {

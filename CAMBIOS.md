@@ -1,4 +1,4 @@
-# R19 Management · versión 3, revisión 3 (19 de diciembre de 2026)
+# R19 Management · versión 3, revisión 4 (19 de diciembre de 2026)
 
 ## Cambios desde la versión 3
 
@@ -10,8 +10,11 @@
   - El texto empieza con **«Te envío el resumen…»** en lugar de «Os enviamos…».
   - Para que todo vaya en singular, el saludo pasa a ser «Hola, vecino:» y la despedida, «Si ves cualquier otra incidencia, puedes responder a este correo».
   - Los documentos que no se adjuntan dicen «disponible si me lo pides» o «si lo necesitas, pídemelo».
-- **Portada:** encima de «Roble 19», en letra pequeña y en amarillo, pone **JMPS WORK APPS**.
-- `CACHE_VERSION` del service worker: `r19-v3-3`, para que los móviles cojan la versión nueva.
+- **Portada:** encima de «Roble 19» pone **JMPS WORK APPS** en amarillo, a 9 px (como «MANAGEMENT»), con una línea fina que termina en hexágonos.
+- **Actualizaciones más rápidas:** al publicar una versión nueva, el móvil la muestra la primera vez que abres la app con conexión.
+  - Antes podía seguir enseñando la anterior un rato, porque GitHub deja guardar los archivos 10 minutos en la memoria del navegador.
+  - Ahora el service worker siempre pregunta al servidor.
+- `CACHE_VERSION` del service worker: `r19-v3-4`, para que los móviles cojan la versión nueva.
 - Comprobado: 137 pruebas de funcionamiento y la prueba sin conexión.
 
 ---
