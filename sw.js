@@ -8,7 +8,7 @@
    Si cambias imágenes o iconos, sube el número de CACHE_VERSION.
    ============================================================ */
 
-const CACHE_VERSION = "r19-v3-2";
+const CACHE_VERSION = "r19-v3-3";
 const NETWORK_TIMEOUT_MS = 4000;
 
 const MSAL_URL = "https://cdn.jsdelivr.net/npm/@azure/msal-browser@4.26.2/lib/msal-browser.min.js";

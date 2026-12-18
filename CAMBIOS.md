@@ -1,6 +1,6 @@
-# R19 Management · versión 3, revisión 2 (18 de diciembre de 2026)
+# R19 Management · versión 3, revisión 3 (19 de diciembre de 2026)
 
-## Cambios de esta revisión
+## Cambios desde la versión 3
 
 - **Nueva incidencia:** desaparecen los campos **Categoría** y **Ubicación**.
   - Las incidencias que ya tenían categoría o ubicación las conservan.
@@ -10,8 +10,8 @@
   - El texto empieza con **«Te envío el resumen…»** en lugar de «Os enviamos…».
   - Para que todo vaya en singular, el saludo pasa a ser «Hola, vecino:» y la despedida, «Si ves cualquier otra incidencia, puedes responder a este correo».
   - Los documentos que no se adjuntan dicen «disponible si me lo pides» o «si lo necesitas, pídemelo».
-- **Portada:** debajo de «Roble 19» pone **JMPS WORK APPS**.
-- `CACHE_VERSION` del service worker: `r19-v3-2`, para que los móviles cojan la versión nueva.
+- **Portada:** encima de «Roble 19», en letra pequeña y en amarillo, pone **JMPS WORK APPS**.
+- `CACHE_VERSION` del service worker: `r19-v3-3`, para que los móviles cojan la versión nueva.
 - Comprobado: 137 pruebas de funcionamiento y la prueba sin conexión.
 
 ---

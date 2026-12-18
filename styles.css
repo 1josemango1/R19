@@ -437,10 +437,14 @@ p {
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
 }
 
-.hero-title p {
-  margin-top: 6px;
-  color: rgba(255, 255, 255, 0.9);
-  font-size: 20px;
+/* Rótulo pequeño en amarillo encima de «Roble 19» */
+.hero-title .hero-kicker {
+  margin: 0 0 6px;
+  color: var(--brand);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
 }
 
 .home-body {
