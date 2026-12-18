@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>R19 Management</title>
+  <meta name="description" content="Incidencias, actas, cuentas e informes trimestrales del edificio y el garaje de Roble 19.">
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0b0c0e">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="R19">
+
+  <!-- Recursos -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preload" as="image" href="r19-building.jpg" fetchpriority="high">
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- Microsoft Authentication Library (se carga sin bloquear el pintado de la página) -->
+  <script
+    src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@4.26.2/lib/msal-browser.min.js"
+    integrity="sha384-qt4w6qRSbBtgIw2NsrUNz+NUvLYS19oUKkdTqmoyv0NZi85nz/3QLXLbKLaxxDum"
+    crossorigin="anonymous"
+    defer></script>
+  <script src="app.js" defer></script>
+</head>
+
+<body>
+  <!-- Iconos (se usan con <svg><use href="#i-nombre"/></svg>) -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h6M9 18h4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.8 2.8-5.6 6-5.6s5.4 1.8 6 5.6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.6c2.8-.2 4.6 1.4 5 4.4"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 7h18s-3 0-3-7"/><path d="M10 19a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .7-7.9A6 6 0 0 0 6.4 8.7 4.7 4.7 0 0 0 7 18Z"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.5v.01"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h3.5l1.5 4-2 1.5a11 11 0 0 0 6.5 6.5l1.5-2 4 1.5V19a1.5 1.5 0 0 1-1.6 1.5A16 16 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 20l1.4-4.1A8 8 0 1 1 8.2 19z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14"/><path d="M21 3 14.5 21l-4.5-7-7-4.5z"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-4-4L4 16z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4M8.2 13.2l7.6 4"/></symbol>
+    <symbol id="i-report" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 17v-3M13 17v-6M16 17v-4"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.5 4.5L20 16"/><path d="M20 20v-4h-4"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21c.8-4.4 3.2-6.6 7.5-6.6s6.7 2.2 7.5 6.6"/></symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 2h8l4 4v16H6z"/><path d="M14 2v5h5"/><path d="M9 12h6M9 16h6"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.5s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/></symbol>
+    <symbol id="i-elevator" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9.5 10 12 7l2.5 3M9.5 14l2.5 3 2.5-3"/></symbol>
+    <symbol id="i-door" viewBox="0 0 24 24"><path d="M6 21V3h11v18"/><path d="M3 21h18"/><path d="M14 12v.01"/></symbol>
+    <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 17v-5l2-5h10l2 5v5"/><path d="M3 12h18v5H3z"/><path d="M6 20v-3M18 20v-3"/></symbol>
+    <symbol id="i-broom" viewBox="0 0 24 24"><path d="M15 3 10.5 11"/><path d="M6 11h9l1.5 10h-12z"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M10.5 21v-3h3v3"/></symbol>
+    <symbol id="i-euro" viewBox="0 0 24 24"><path d="M6 2h8l4 4v16H6z"/><path d="M14 2v5h5"/><path d="M14.5 11.2a3.2 3.2 0 1 0 0 4.6"/><path d="M8.5 12.6h4.5M8.5 14.4h4.5"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5L13 18a2.8 2.8 0 0 1-4-4z"/><path d="M14.7 6.3 17.5 3.5l3 3-2.8 2.8"/><path d="m6 18-2 2"/></symbol>
+  </svg>
+
+  <main id="app" class="app">
+
+    <!-- ===================== INICIO ===================== -->
+    <section id="screen-home" class="screen" data-tab="home" aria-label="Inicio">
+      <header class="hero">
+        <div class="hero-top">
+          <div class="hero-brand">
+            <img class="hero-logo" src="icon-192.png" alt="Roble 19" width="54" height="54" decoding="async">
+            <div class="hero-logo-text">
+              <strong>R19</strong>
+              <span>MANAGEMENT</span>
+              <small id="heroDate" class="hero-date"></small>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <button id="notificationButton" class="round-button" type="button" aria-label="Notificaciones" data-go="incidencias">
+              <svg class="icon"><use href="#i-bell"/></svg>
+              <span id="notificationBadge" class="badge hidden" aria-hidden="true">0</span>
+            </button>
+            <button class="round-button" type="button" aria-label="Ajustes" data-go="ajustes">
+              <svg class="icon"><use href="#i-sliders"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="hero-title">
+          <h1>Roble 19</h1>
+          <p>JMPS WORK APPS</p>
+        </div>
+      </header>
+      <div id="homeBody" class="home-body"></div>
+    </section>
+
+    <!-- ===================== INCIDENCIAS ===================== -->
+    <section id="screen-incidencias" class="screen hidden" data-tab="incidencias" aria-labelledby="incidenciasTitle">
+      <div class="page">
+        <div class="page-head">
+          <h1 id="incidenciasTitle" tabindex="-1">Incidencias</h1>
+          <button class="pill-button" type="button" data-go="nueva"><svg class="icon"><use href="#i-plus"/></svg>Nueva</button>
+        </div>
+        <label class="search">
+          <svg class="icon"><use href="#i-search"/></svg>
+          <input id="incidenciasSearch" type="search" placeholder="Buscar por título, lugar o nota" aria-label="Buscar incidencias" autocomplete="off" data-keep>
+        </label>
+        <div id="incidenciasBody"></div>
+      </div>
+    </section>
+
+    <!-- ===================== DETALLE ===================== -->
+    <section id="screen-detalle" class="screen hidden" aria-labelledby="detalleTitle">
+      <header class="bar">
+        <button class="icon-button" type="button" data-back aria-label="Volver"><svg class="icon"><use href="#i-back"/></svg></button>
+        <h1 id="detalleTitle" class="bar-title" tabindex="-1">Incidencia</h1>
+        <button class="icon-button" type="button" data-action="share-task" aria-label="Compartir"><svg class="icon"><use href="#i-share"/></svg></button>
+        <button class="icon-button" type="button" data-action="edit-task" aria-label="Editar incidencia"><svg class="icon"><use href="#i-pencil"/></svg></button>
+      </header>
+      <div id="detalleBody" class="page page-with-bar"></div>
+      <div id="detalleActions" class="action-bar"></div>
+    </section>
+
+    <!-- ===================== NUEVA / EDITAR INCIDENCIA ===================== -->
+    <section id="screen-nueva" class="screen hidden" aria-labelledby="nuevaTitle">
+      <header class="bar">
+        <button class="icon-button" type="button" data-back aria-label="Cerrar sin guardar"><svg class="icon"><use href="#i-x"/></svg></button>
+        <h1 id="nuevaTitle" class="bar-title" tabindex="-1">Nueva incidencia</h1>
+      </header>
+      <form id="taskForm" class="page page-with-bar" novalidate>
+        <div class="field-pair">
+          <div class="field">
+            <span class="field-label" id="taskCommunityLabel">Comunidad</span>
+            <div class="segmented" role="radiogroup" aria-labelledby="taskCommunityLabel">
+              <button type="button" role="radio" data-task-community="edificio" aria-checked="true">Edificio</button>
+              <button type="button" role="radio" data-task-community="garaje" aria-checked="false">Garaje</button>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label" id="taskKindLabel">Tipo</span>
+            <div class="segmented" role="radiogroup" aria-labelledby="taskKindLabel">
+              <button type="button" role="radio" data-task-kind="reparacion" aria-checked="true">Reparación</button>
+              <button type="button" role="radio" data-task-kind="mejora" aria-checked="false">Mejora</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="photo-buttons">
+          <label class="photo-button primary">
+            <input id="taskCamera" type="file" accept="image/*" capture="environment" class="visually-hidden">
+            <svg class="icon icon-lg"><use href="#i-camera"/></svg>
+            Hacer foto
+          </label>
+          <label class="photo-button">
+            <input id="taskFiles" type="file" accept="image/*,.pdf,.doc,.docx" multiple class="visually-hidden">
+            <svg class="icon icon-lg"><use href="#i-image"/></svg>
+            Galería o archivo
+          </label>
+        </div>
+        <p class="hint" id="taskFilesHint">Hasta 5 fotos. Se ajustan para que todas quepan en un solo correo a ADMON.</p>
+        <div id="taskFilesPreview" class="file-grid"></div>
+
+        <div class="field">
+          <label for="taskTitle">Título</label>
+          <input id="taskTitle" name="title" type="text" maxlength="160" required autocomplete="off" placeholder="Ej. Humedad junto al ascensor">
+        </div>
+
+        <div class="field">
+          <span class="field-label" id="priorityLabel">Prioridad</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="priorityLabel">
+            <button type="button" role="radio" data-priority="normal" aria-checked="true">Normal</button>
+            <button type="button" role="radio" data-priority="urgente" aria-checked="false" class="danger">Urgente</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="taskNotes">Descripción</label>
+          <textarea id="taskNotes" name="notes" placeholder="Describe el problema o la mejora, o pega aquí el texto de un correo."></textarea>
+        </div>
+
+        <button id="taskSendSwitch" class="switch-row card" type="button" role="switch" aria-checked="false">
+          <span class="switch-text">
+            <strong>Enviar a ADMON al guardar</strong>
+            <small id="taskSendHint">Se enviará por email a la administración.</small>
+          </span>
+          <span class="switch" aria-hidden="true"></span>
+        </button>
+
+        <p class="info-card"><svg class="icon"><use href="#i-report"/></svg><span id="taskReportInfo"></span></p>
+      </form>
+      <div class="action-bar">
+        <button id="taskSaveButton" class="button primary block" type="submit" form="taskForm"><svg class="icon"><use href="#i-check"/></svg>Guardar incidencia</button>
+      </div>
+    </section>
+
+    <!-- ===================== DOCUMENTOS ===================== -->
+    <section id="screen-documentos" class="screen hidden" data-tab="documentos" aria-labelledby="documentosTitle">
+      <div class="page">
+        <div class="page-head">
+          <h1 id="documentosTitle" tabindex="-1">Documentos</h1>
+          <button class="pill-button" type="button" data-go="documento"><svg class="icon"><use href="#i-plus"/></svg>Subir</button>
+        </div>
+        <div id="documentosBody"></div>
+      </div>
+    </section>
+
+    <!-- ===================== SUBIR / EDITAR DOCUMENTO ===================== -->
+    <section id="screen-documento" class="screen hidden" aria-labelledby="documentoTitle">
+      <header class="bar">
+        <button class="icon-button" type="button" data-back aria-label="Cerrar sin guardar"><svg class="icon"><use href="#i-x"/></svg></button>
+        <h1 id="documentoTitle" class="bar-title" tabindex="-1">Subir acta o cuentas</h1>
+      </header>
+      <div id="documentMissing" class="page hidden"><div class="empty">Este documento ya no existe. Puede que se haya eliminado desde otro dispositivo.</div></div>
+      <form id="documentForm" class="page page-with-bar" novalidate>
+        <div class="field">
+          <span class="field-label" id="docCommunityLabel">Comunidad</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="docCommunityLabel">
+            <button type="button" role="radio" data-doc-community="edificio" aria-checked="true">Edificio</button>
+            <button type="button" role="radio" data-doc-community="garaje" aria-checked="false">Garaje</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-label" id="docTypeLabel">Tipo</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="docTypeLabel">
+            <button type="button" role="radio" data-doc-type="acta" aria-checked="true">Acta</button>
+            <button type="button" role="radio" data-doc-type="cuentas" aria-checked="false">Cuentas</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="documentTitle">Nombre</label>
+          <input id="documentTitle" name="title" type="text" maxlength="160" required autocomplete="off" placeholder="Ej. Acta de la junta ordinaria">
+        </div>
+        <div class="field">
+          <label for="documentReceived">Fecha de recepción</label>
+          <input id="documentReceived" name="receivedAt" type="date" required>
+          <p class="hint">Por defecto, hoy. Cámbiala si el documento te llegó antes o lo subes con retraso: decide en qué informe se adjunta.</p>
+        </div>
+        <div class="field">
+          <span class="field-label">Archivo</span>
+          <label id="documentFilePick" class="file-pick">
+            <input id="documentFile" type="file" accept=".pdf,image/*,.doc,.docx,.xls,.xlsx" class="visually-hidden">
+            <span id="documentFileBody" class="file-pick-body"></span>
+          </label>
+          <button id="documentOpenButton" class="text-button hidden" type="button" data-action="open-current-document"><svg class="icon"><use href="#i-eye"/></svg>Abrir el archivo guardado</button>
+        </div>
+
+        <div id="documentSizeWarning" class="danger-card hidden" role="alert">
+          <svg class="icon"><use href="#i-alert"/></svg>
+          <div>
+            <strong id="documentSizeText">No cabrá en el email del informe</strong>
+            <p>El máximo es 3 MB por correo. Elige una versión más ligera; si lo subes así, se guarda en OneDrive pero no se adjuntará.</p>
+            <div class="danger-actions">
+              <button class="button small danger-solid" type="button" data-action="choose-other-document">Elegir otro archivo</button>
+              <button class="button small" type="button" data-action="accept-large-document">Subir igualmente</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="info-card"><svg class="icon"><use href="#i-report"/></svg><span id="documentQuarterInfo"></span></p>
+
+        <button id="documentDeleteButton" class="text-button danger hidden" type="button" data-action="delete-document"><svg class="icon"><use href="#i-trash"/></svg>Eliminar documento</button>
+      </form>
+      <div class="action-bar">
+        <button id="documentSaveButton" class="button primary block" type="submit" form="documentForm"><svg class="icon"><use href="#i-download"/></svg>Guardar documento</button>
+      </div>
+    </section>
+
+    <!-- ===================== CONTACTOS ===================== -->
+    <section id="screen-contactos" class="screen hidden" data-tab="contactos" aria-labelledby="contactosTitle">
+      <div class="page">
+        <div class="page-head">
+          <h1 id="contactosTitle" tabindex="-1">Contactos</h1>
+          <button class="pill-button" type="button" data-action="new-contact"><svg class="icon"><use href="#i-plus"/></svg>Nuevo</button>
+        </div>
+        <div id="contactosTabs" class="segmented" role="tablist" aria-label="Grupo"></div>
+        <label class="search">
+          <svg class="icon"><use href="#i-search"/></svg>
+          <input id="contactosSearch" type="search" placeholder="Buscar" aria-label="Buscar contactos" autocomplete="off" data-keep>
+        </label>
+        <div id="contactosBody"></div>
+      </div>
+    </section>
+
+    <!-- ===================== CONTACTO (NUEVO / EDITAR) ===================== -->
+    <section id="screen-contacto" class="screen hidden" aria-labelledby="contactoTitle">
+      <header class="bar">
+        <button class="icon-button" type="button" data-back aria-label="Volver"><svg class="icon"><use href="#i-back"/></svg></button>
+        <h1 id="contactoTitle" class="bar-title" tabindex="-1">Nuevo contacto</h1>
+      </header>
+      <form id="contactForm" class="page page-with-bar" novalidate>
+        <div class="field">
+          <span class="field-label" id="contactGroupLabel">Grupo</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="contactGroupLabel">
+            <button type="button" role="radio" data-group="vecinos" aria-checked="true">Vecinos</button>
+            <button type="button" role="radio" data-group="servicios" aria-checked="false">Servicios</button>
+          </div>
+        </div>
+
+        <div class="field" data-only="vecinos">
+          <label for="contactHome">Vivienda o garaje</label>
+          <input id="contactHome" name="home" type="text" maxlength="30" autocomplete="off" placeholder="Ej. 1º A">
+          <p class="hint">Ej. 1º A, o Garaje 14 si solo tiene garaje.</p>
+        </div>
+        <div class="field">
+          <label for="contactName" id="contactNameLabel">Nombre (opcional)</label>
+          <input id="contactName" name="name" type="text" maxlength="120" autocomplete="off" placeholder="Nombre del contacto">
+        </div>
+        <div class="field" data-only="servicios">
+          <label for="contactRole">Servicio</label>
+          <input id="contactRole" name="role" type="text" maxlength="80" list="contactRoleList" autocomplete="off" placeholder="Ej. Fontanería, Administración, Ascensores">
+          <datalist id="contactRoleList">
+            <option value="Administración"></option>
+            <option value="Fontanería"></option>
+            <option value="Electricidad"></option>
+            <option value="Ascensores"></option>
+            <option value="Limpieza"></option>
+            <option value="Cerrajería"></option>
+            <option value="Seguro"></option>
+            <option value="Emergencias"></option>
+          </datalist>
+        </div>
+        <div class="field">
+          <label for="contactPhone">Teléfono</label>
+          <input id="contactPhone" name="phone" type="tel" maxlength="40" autocomplete="off" placeholder="Ej. 600 000 000">
+        </div>
+        <div class="field">
+          <label for="contactEmail">Email</label>
+          <input id="contactEmail" name="email" type="email" maxlength="160" autocomplete="off" placeholder="correo@ejemplo.com">
+        </div>
+
+        <section class="card list-card" data-only="vecinos" aria-labelledby="contactListsTitle">
+          <div class="card-title padded">
+            <span id="contactListsTitle">Recibe el informe trimestral de</span>
+            <small class="card-sub">Marca una o las dos. Necesita un email.</small>
+          </div>
+          <button class="check-row button-row" type="button" role="checkbox" aria-checked="true" data-list="edificio">
+            <span class="check" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
+            <span class="row-text"><strong class="row-title">Edificio</strong><small class="row-sub">Comunidad de Propietarios Roble 19</small></span>
+          </button>
+          <button class="check-row button-row" type="button" role="checkbox" aria-checked="false" data-list="garaje">
+            <span class="check" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
+            <span class="row-text"><strong class="row-title">Garaje</strong><small class="row-sub">Garaje Roble 19</small></span>
+          </button>
+        </section>
+        <button id="contactWhatsappSwitch" class="switch-row card" type="button" role="switch" aria-checked="false" data-only="servicios">
+          <span class="switch-text">
+            <strong>Tiene WhatsApp</strong>
+            <small>Muestra el botón de WhatsApp con su teléfono.</small>
+          </span>
+          <span class="switch" aria-hidden="true"></span>
+        </button>
+
+        <div class="field">
+          <label for="contactNotes">Notas</label>
+          <textarea id="contactNotes" name="notes" placeholder="Horario, nº de contrato u otras notas."></textarea>
+        </div>
+
+        <button id="contactDeleteButton" class="text-button danger hidden" type="button"><svg class="icon"><use href="#i-trash"/></svg>Eliminar contacto</button>
+      </form>
+      <div class="action-bar">
+        <button class="button primary block" type="submit" form="contactForm"><svg class="icon"><use href="#i-check"/></svg>Guardar contacto</button>
+      </div>
+    </section>
+
+    <!-- ===================== AJUSTES ===================== -->
+    <section id="screen-ajustes" class="screen hidden" aria-labelledby="ajustesTitle">
+      <header class="bar">
+        <button class="icon-button" type="button" data-back aria-label="Volver"><svg class="icon"><use href="#i-back"/></svg></button>
+        <h1 id="ajustesTitle" class="bar-title" tabindex="-1">Ajustes</h1>
+      </header>
+      <form id="settingsForm" class="page" novalidate>
+        <div id="settingsTestBanner" class="banner hidden" role="status">
+          <svg class="icon"><use href="#i-flask"/></svg>
+          Modo pruebas activo: ningún correo llega a la administración ni a los vecinos.
+        </div>
+
+        <h2 class="overline">COMUNIDADES</h2>
+        <section class="card stack" aria-labelledby="edificioSection">
+          <h3 id="edificioSection" class="community-head"><span class="cat-icon tone-yellow"><svg class="icon"><use href="#i-building"/></svg></span>Edificio</h3>
+          <div class="field">
+            <label for="settingEdificioName">Nombre en el informe</label>
+            <input id="settingEdificioName" type="text" maxlength="120" autocomplete="off" placeholder="Comunidad de Propietarios Roble 19" data-setting="edificioName">
+          </div>
+          <div class="field">
+            <label for="settingEdificioAdminEmail">Email del administrador</label>
+            <input id="settingEdificioAdminEmail" type="email" maxlength="160" autocomplete="off" placeholder="administracion@ejemplo.com" data-setting="edificioAdminEmail">
+          </div>
+          <p id="edificioListInfo" class="hint"></p>
+        </section>
+        <section class="card stack" aria-labelledby="garajeSection">
+          <h3 id="garajeSection" class="community-head"><span class="cat-icon tone-blue"><svg class="icon"><use href="#i-car"/></svg></span>Garaje</h3>
+          <div class="field">
+            <label for="settingGarajeName">Nombre en el informe</label>
+            <input id="settingGarajeName" type="text" maxlength="120" autocomplete="off" placeholder="Garaje Roble 19" data-setting="garajeName">
+          </div>
+          <div class="field">
+            <label for="settingGarajeAdminEmail">Email del administrador</label>
+            <input id="settingGarajeAdminEmail" type="email" maxlength="160" autocomplete="off" placeholder="administracion@ejemplo.com" data-setting="garajeAdminEmail">
+          </div>
+          <p id="garajeListInfo" class="hint"></p>
+        </section>
+        <p class="hint">Si el administrador es el mismo, pon el mismo email en las dos. Las incidencias del Garaje se envían a su administrador y las del Edificio, al suyo.</p>
+
+        <section class="card stack" aria-labelledby="ccSection">
+          <div class="field">
+            <label id="ccSection" for="settingCcEmail">Enviarme copia de los correos a ADMON (opcional)</label>
+            <input id="settingCcEmail" type="email" maxlength="160" autocomplete="off" placeholder="tu-correo@ejemplo.com" data-setting="ccEmail">
+          </div>
+          <p class="hint with-icon"><svg class="icon"><use href="#i-cloud"/></svg>Todo esto se guarda en tu OneDrive: lo cambias aquí y vale en todos tus dispositivos.</p>
+        </section>
+
+        <section id="testModeCard" class="card stack" aria-labelledby="testSection">
+          <button id="settingTestMode" class="switch-row plain" type="button" role="switch" aria-checked="false">
+            <span class="switch-text">
+              <strong id="testSection">Modo pruebas</strong>
+              <small>Los correos se envían a tu email en lugar de a la administración y a los vecinos.</small>
+            </span>
+            <span class="switch" aria-hidden="true"></span>
+          </button>
+          <div id="testModeFields" class="stack hidden">
+            <div class="field">
+              <label for="settingTestEmail">Tu email de pruebas</label>
+              <input id="settingTestEmail" type="email" maxlength="160" autocomplete="off" placeholder="tu-correo@ejemplo.com" data-setting="testEmail">
+            </div>
+            <p class="hint warm">El asunto empezará por [PRUEBA] para que lo distingas.</p>
+            <button id="sendTestEmailButton" class="button outline block" type="button"><svg class="icon"><use href="#i-send"/></svg>Enviar un correo de prueba</button>
+          </div>
+        </section>
+
+        <section class="card stack" aria-labelledby="signatureSection">
+          <label id="signatureSection" class="card-title" for="settingSignature">Firma del correo</label>
+          <textarea id="settingSignature" maxlength="400" placeholder="Un saludo,&#10;[Tu nombre y cargo en la comunidad]" data-setting="signature"></textarea>
+        </section>
+
+        <section class="card list-card" aria-labelledby="reportSection">
+          <h2 id="reportSection" class="card-title padded">Informe trimestral</h2>
+          <button id="settingReportReminder" class="switch-row row" type="button" role="switch" aria-checked="true">
+            <span class="switch-text">
+              <strong>Aviso en la app</strong>
+              <small>En Inicio desde el 1 de enero, abril, julio y octubre, hasta que envíes los dos informes.</small>
+            </span>
+            <span class="switch" aria-hidden="true"></span>
+          </button>
+          <button class="row-button" type="button" data-go="recordatorios"><svg class="icon"><use href="#i-calendar"/></svg><span>Recordatorio en el calendario del móvil</span><svg class="icon chevron"><use href="#i-chevron"/></svg></button>
+          <button class="row-button" type="button" data-go="informe"><svg class="icon"><use href="#i-report"/></svg><span>Informes para vecinos</span><svg class="icon chevron"><use href="#i-chevron"/></svg></button>
+        </section>
+
+        <section class="card list-card" aria-labelledby="accountSection">
+          <h2 id="accountSection" class="card-title padded">Cuenta y datos</h2>
+          <div class="account-row">
+            <span class="avatar neutral"><svg class="icon"><use href="#i-user"/></svg></span>
+            <span class="account-text">
+              <strong id="accountName">Cuenta Microsoft</strong>
+              <small id="accountStatus"><span id="accountDot" class="dot"></span><span id="accountStatusText">Sin conectar</span></small>
+            </span>
+            <button id="loginButton" class="button small" type="button">Conectar</button>
+          </div>
+          <button id="syncButton" class="row-button hidden" type="button"><svg class="icon"><use href="#i-refresh"/></svg><span>Sincronizar ahora</span></button>
+        </section>
+        <p class="hint center">R19 Management · los datos se guardan en este dispositivo y, con la cuenta conectada, en tu OneDrive.</p>
+      </form>
+    </section>
+
+    <!-- ===================== INFORME PARA VECINOS ===================== -->
+    <section id="screen-informe" class="screen hidden" aria-labelledby="informeTitle">
+      <header class="bar">
+        <button class="icon-button" type="button" data-back aria-label="Volver"><svg class="icon"><use href="#i-back"/></svg></button>
+        <h1 id="informeTitle" class="bar-title" tabindex="-1">Informe trimestral</h1>
+      </header>
+      <div id="informeBody" class="page page-with-bar"></div>
+      <div class="action-bar two">
+        <button class="button outline" type="button" data-go="preview"><svg class="icon"><use href="#i-eye"/></svg>Vista previa</button>
+        <button id="sendReportButton" class="button primary" type="button"><svg class="icon"><use href="#i-send"/></svg>Enviar al Edificio</button>
+      </div>
+    </section>
+
+    <!-- ===================== DESTINATARIOS ===================== -->
+    <section id="screen-destinatarios" class="screen hidden" aria-labelledby="destinatariosTitle">
+      <header class="bar">
+        <button class="icon-button" type="button" data-back aria-label="Volver"><svg class="icon"><use href="#i-back"/></svg></button>
+        <h1 id="destinatariosTitle" class="bar-title" tabindex="-1">Lista Edificio</h1>
+      </header>
+      <div class="page page-with-bar">
+        <p id="destinatariosHint" class="hint with-icon warm-icon"></p>
+        <label class="search">
+          <svg class="icon"><use href="#i-search"/></svg>
+          <input id="destinatariosSearch" type="search" placeholder="Buscar vivienda o email" aria-label="Buscar vivienda o email" autocomplete="off" data-keep>
+        </label>
+        <div id="destinatariosBody"></div>
+      </div>
+      <div class="action-bar two">
+        <button class="button outline" type="button" data-action="new-neighbor"><svg class="icon"><use href="#i-plus"/></svg>Añadir vecino</button>
+        <button class="button primary" type="button" data-back>Listo</button>
+      </div>
+    </section>
+
+    <!-- ===================== VISTA PREVIA DEL INFORME ===================== -->
+    <section id="screen-preview" class="screen hidden" aria-labelledby="previewTitle">
+      <header class="bar">
+        <button class="icon-button" type="button" data-back aria-label="Volver"><svg class="icon"><use href="#i-back"/></svg></button>
+        <h1 id="previewTitle" class="bar-title" tabindex="-1">Vista previa</h1>
+      </header>
+      <div id="previewBody" class="page"></div>
+    </section>
+
+    <!-- ===================== RECORDATORIOS ===================== -->
+    <section id="screen-recordatorios" class="screen hidden" aria-labelledby="recordatoriosTitle">
+      <header class="bar">
+        <button class="icon-button" type="button" data-back aria-label="Volver"><svg class="icon"><use href="#i-back"/></svg></button>
+        <h1 id="recordatoriosTitle" class="bar-title" tabindex="-1">Recordatorios de los informes</h1>
+      </header>
+      <div id="recordatoriosBody" class="page"></div>
+    </section>
+  </main>
+
+  <!-- ===================== NAVEGACIÓN INFERIOR ===================== -->
+  <nav id="bottomNav" class="bottom-nav" aria-label="Navegación principal">
+    <button type="button" data-tab-go="home"><svg class="icon"><use href="#i-home"/></svg>Inicio</button>
+    <button type="button" data-tab-go="incidencias"><svg class="icon"><use href="#i-list"/></svg>Incidencias</button>
+    <button type="button" class="nav-create" data-go="nueva" aria-label="Nueva incidencia"><svg class="icon"><use href="#i-plus"/></svg></button>
+    <button type="button" data-tab-go="documentos"><svg class="icon"><use href="#i-folder"/></svg>Documentos</button>
+    <button type="button" data-tab-go="contactos"><svg class="icon"><use href="#i-users"/></svg>Contactos</button>
+  </nav>
+
+  <!-- ===================== MODAL: PASAR A SOLUCIONADO ===================== -->
+  <div id="resolveModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="resolveModalTitle">
+    <div class="modal-card">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <h2 id="resolveModalTitle">Marcar como solucionada</h2>
+      <p id="resolveTaskName" class="modal-subtitle"></p>
+      <div class="field">
+        <label for="resolutionComments">¿Cómo se ha solucionado?</label>
+        <textarea id="resolutionComments" maxlength="1500" placeholder="Qué se ha reparado, quién lo ha hecho o cualquier observación final. Este texto puede aparecer en el informe a los vecinos."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button id="cancelResolveButton" class="button" type="button">Cancelar</button>
+        <button id="confirmResolveButton" class="button primary" type="button"><svg class="icon"><use href="#i-check"/></svg>Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
